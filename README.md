@@ -4,7 +4,7 @@
 
 A re-implementation of the first point-and-click adventure game, **Discworld (1995)**, in the Godot engine.
 
-Version 1.0.1, 20 December 2026.
+Version 1.0.1, December 2026.
 
 Copyright (C) 2026 RentedRubbery. Licensed under GPL-3.0-or-later; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
@@ -24,7 +24,8 @@ Put your Discworld 1 files in `DW1Godot/data`. The game loads as soon as it can 
 data/
   DISCWLD/
     INDEX
-    RINCEROO.SCN
+    ACT1.SCN
+    ACT2.SCN
     ...
 ```
 
