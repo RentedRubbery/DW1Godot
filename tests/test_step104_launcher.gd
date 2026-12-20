@@ -32,5 +32,6 @@ func _init() -> void:
 			check(j["start"]["program"].has("DW1Godot.exe") and j["start"]["program"].has("DW1Godot.x86_64"), "both programs")
 			check(str(j["start"]["args"]).contains("--data={input:game}"), "game folder passed")
 			check(j["saves"] == ["{data}/save"], "saves")
+	check(TinselAdditions.extra_text(5971) == "Press Any Key for Menu.", "title text says any key")
 	print("launcher test: ", ok, " ok, ", bad, " failed")
 	quit(1 if bad > 0 else 0)

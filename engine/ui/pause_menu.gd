@@ -67,13 +67,6 @@ const CTRL_HELP_Y := 58 ## first line of the controls list, from the window top
 const CTRL_HELP_PITCH := 13
 const CTRL_HELP_ACTION_X := 100 ## where the second column starts, from the window left
 const DISPLAY_LABEL := "Display"
-const DISPLAY_NOTES := {
-	"full": "The picture scales to fit; bars fill the rest (drag the window edge to resize it)",
-	"filter:sharp": "Hard pixel edges (the original look)",
-	"filter:smooth": "Blends the pixels; a little softer",
-	"filter:whole": "Whole-number zoom only: crisp, may leave a border",
-	"bars": "What fills the space beside the picture",
-}
 
 ## Hint page (addition 4): a wider window (11 cells = 305 px) with the same list frame, scroll column and tick/cross column as Load/Save.
 ## The button that opens it sits at the very top-left of the screen (not of the window), shown on the main page while a game is on.
@@ -193,7 +186,7 @@ func _spec() -> Array:
 		Page.RESTART, Page.QUIT: return [98, 53, 4, 2]
 		Page.LOAD, Page.SAVE: return [20, 16, 10, 6]
 		Page.HINTS: return [7, 10, 11, 6]
-		Page.DISPLAY: return [47, 40, 8, 3]
+		Page.DISPLAY: return [47, 40, 8, 4]
 		Page.CONTROLS: return [20, 16, 10, 6]
 	return [72, 10, 6, 6] # nine boxes now (Display is ours), so the window is one cell taller and sits higher
 
@@ -232,7 +225,8 @@ func elements() -> Array:
 					"rect": Rect2i(wr.position.x + CTRL_ROW_X, wr.position.y + SOUND_ROW_Y, CTRL_ROW_W, BOX_H)})
 		Page.DISPLAY:
 			var dv := [["full", "Full screen: " + ("On" if display.fullscreen else "Off"), true],
-				["filter", "Picture: " + display.filter_text(), true], ["bars", "Side bars: " + display.bars_text(), true]]
+				["filter", "Picture: " + display.filter_text(), true], ["bars", "Side bars: " + display.bars_text(), true],
+				["aspect", "Shape: " + display.aspect_text(), true]]
 			for i in dv.size():
 				out.append({"id": dv[i][0], "kind": "choice", "enabled": dv[i][2], "cs": -1, "text": dv[i][1],
 					"rect": Rect2i(wr.position.x + DISP_ROW_X, wr.position.y + BOX_Y + i * BOX_PITCH, DISP_ROW_W, BOX_H)})
@@ -304,7 +298,7 @@ func activate(i: int) -> void:
 		"sound": _go(Page.SOUND, 0)
 		"display": _go(Page.DISPLAY, 0)
 		"control": _go(Page.CONTROLS, 0)
-		"size", "full", "filter", "bars", "device", "pad", "renderer", "autosave": _cycle_choice(String(list[i]["id"]), 1)
+		"size", "full", "filter", "bars", "aspect", "device", "pad", "renderer", "autosave": _cycle_choice(String(list[i]["id"]), 1)
 		"subtitles": _go(Page.SUBTITLES, 0)
 		"restart":
 			if title_mode:
@@ -353,7 +347,7 @@ func adjust(i: int, dir: int, fine: bool = false) -> void:
 
 func _cycle_choice(id: String, dir: int) -> void:
 	match id:
-		"size", "full", "filter", "bars": display.cycle(id, dir)
+		"size", "full", "filter", "bars", "aspect": display.cycle(id, dir)
 		"device", "pad": gamepad.cycle(id, dir)
 		"autosave":
 			if game != null:
@@ -784,14 +778,7 @@ func _compose_help(img: Image, wr: Rect2i) -> void:
 
 ## The line under the window that belongs to the page itself (the selected setting's explanation, a missing controller).
 func _page_note() -> String:
-	if page == Page.DISPLAY:
-		var list := elements()
-		if selected >= 0 and selected < list.size():
-			var id := String(list[selected]["id"])
-			if id == "filter":
-				return String(DISPLAY_NOTES["filter:" + display.filter])
-			return String(DISPLAY_NOTES.get(id, ""))
-	elif page == Page.SUBTITLES and game != null:
+	if page == Page.SUBTITLES and game != null:
 		return "Saves when you arrive somewhere new. The white Luggage shows when it does."
 	elif page == Page.SOUND and audio != null:
 		var sl := elements()

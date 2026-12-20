@@ -80,6 +80,15 @@ Munt / libmt32emu (https://github.com/munt/munt) - LGPL 2.1 or later
   version by rebuilding that library the same way and putting the result in
   place of the DLL. Licence text: licenses/LGPL-2.1.txt
 
+Recomp Achievements (https://github.com/elripalda/RecompAchievements)
+  Copyright (c) 2026 Ripalda. Used in DW1Godot under the GNU General Public
+  License, as the licence allows for open-source games (section 2 of its
+  licence). It is compiled into the same extension library as Munt and only
+  does anything when the game is started by RecompLauncher. Included with it:
+  rcheevos (MIT, RetroAchievements) and cJSON (MIT, Dave Gamble).
+  Licence texts: licenses/RecompAchievements-LICENSE.txt,
+  licenses/rcheevos-MIT.txt, licenses/cJSON-MIT.txt
+
 Roland MT-32 ROMs
   Not included and not distributed. Players who want MT-32 music supply
   MT32_CONTROL.ROM and MT32_PCM.ROM from their own hardware or licensed copies.

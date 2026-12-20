@@ -656,6 +656,7 @@ func _walk(ctx: TinselVmContext, m: TinselMoverSystem.Mover, x: int, y: int, fil
 
 func call_library(ctx: TinselVmContext, index: int, args: PackedInt32Array) -> Result:
 	var lib_name := TinselDw1Library.name_of(index)
+	TinselAchievements.on_library(self, lib_name, args) # RecompLauncher achievements: reports a few moments, changes nothing
 	match lib_name:
 		"DECLEAD":
 			# DECLEAD(id, 60 reel handles, text)

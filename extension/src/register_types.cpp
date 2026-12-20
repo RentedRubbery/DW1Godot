@@ -1,6 +1,7 @@
 #include "register_types.h"
 #include "mt32_device.h"
 #include "windows_midi_device.h"
+#include "achievements_device.h"
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/godot.hpp>
 
@@ -10,6 +11,7 @@ void initialize_tinsel_mt32(ModuleInitializationLevel level) {
 	if (level != MODULE_INITIALIZATION_LEVEL_SCENE) return;
 	GDREGISTER_CLASS(TinselMt32Device);
 	GDREGISTER_CLASS(TinselWindowsMidiDevice);
+	GDREGISTER_CLASS(TinselAchievementsDevice);
 }
 
 void uninitialize_tinsel_mt32(ModuleInitializationLevel level) {

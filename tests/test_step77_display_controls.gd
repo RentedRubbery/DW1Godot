@@ -55,6 +55,14 @@ func _initialize() -> void:
 	var l3 := TinselDisplaySettings.layout(Vector2(1920, 1080), Vector2i(640, 480), true)
 	ck(is_equal_approx(l3["scale"], 2.0) and l3["origin"] == Vector2(320, 60), "whole numbers: 2x, centred with a border all round: %s" % [l3])
 	var l4 := TinselDisplaySettings.layout(Vector2(1000, 1000), Vector2i(640, 400), false)
+	var l6 := TinselDisplaySettings.layout(Vector2(1280, 960), Vector2i(640, 400), false, 1.2)
+	ck(is_equal_approx(l6["scale"], 2.0) and is_equal_approx(l6["scale_y"], 2.4) and l6["origin"] == Vector2(0, 0), "4:3 original: 640x400 art fills a 4:3 window, pixels 1.2 taller: %s" % [l6])
+	var d6 := TinselDisplaySettings.new()
+	d6.base = Vector2i(640, 400)
+	d6.cycle("aspect", 1, false)
+	ck(d6.aspect == "4:3" and d6.window_size() == Vector2i(960, 720) and d6.aspect_text() == "4:3 (original)", "aspect 4:3: a 1.5x window is 960x720")
+	d6.cycle("aspect", 1, false)
+	ck(d6.aspect == "square" and d6.window_size() == Vector2i(960, 600), "and back to square pixels: 960x600")
 	ck(is_equal_approx(l4["scale"], 1.5625) and l4["origin"] == Vector2(0, 187), "a tall window: bars top and bottom: %s" % [l4])
 	var l5 := TinselDisplaySettings.layout(Vector2(320, 240), Vector2i(640, 480), true)
 	ck(is_equal_approx(l5["scale"], 0.5), "smaller than the picture: shrinks, whole numbers or not")
@@ -98,7 +106,7 @@ func _initialize() -> void:
 	m.key(KEY_ENTER)
 	ck(m.page == TinselPauseMenu.Page.DISPLAY, "Display opens")
 	var el: Array = m.elements()
-	ck(el.size() == 3 and el[0]["text"] == "Full screen: Off" and el[1]["text"] == "Picture: Sharp" and el[2]["text"] == "Side bars: Black", "three rows, no window size: %s" % [el.map(func(e): return e["text"])])
+	ck(el.size() == 4 and el[0]["text"] == "Full screen: Off" and el[1]["text"] == "Picture: Sharp" and el[2]["text"] == "Side bars: Black" and el[3]["text"] == "Shape: Square pixels", "four rows, no window size: %s" % [el.map(func(e): return e["text"])])
 	var changed := [0]
 	disp.changed.connect(func(): changed[0] += 1)
 	m.key(KEY_ENTER)
@@ -109,7 +117,7 @@ func _initialize() -> void:
 	ck(disp.filter == "smooth", "clicking a row steps it")
 	ck(m._page_note() == "" or m._page_note() != null, "page note available")
 	m.selected = 1
-	ck(m._page_note() == TinselPauseMenu.DISPLAY_NOTES["filter:smooth"], "the note explains the selected picture mode")
+	ck(m._page_note() == "", "the display page has no explanation line under the window")
 	m.key(KEY_ESCAPE)
 	ck(m.page == TinselPauseMenu.Page.MAIN and m.selected == 3, "Esc goes back to the Display row")
 	m.selected = 5

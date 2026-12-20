@@ -14,3 +14,14 @@ fetch() { # dir url tag sha
 }
 fetch munt     https://github.com/munt/munt                  "$MUNT_TAG" "$MUNT_SHA"
 fetch godot-cpp https://github.com/godotengine/godot-cpp     "$GDCPP_TAG" "$GDCPP_SHA"
+
+# Recomp Achievements (the launcher's C library, github.com/elripalda/RecompAchievements): a pinned commit, fetched by hash.
+RA_SHA="3b95f14d195a56e24cc12608d52b408398bd561a"
+if [ ! -d recomp-achievements/.git ]; then
+  git init -q recomp-achievements
+  git -C recomp-achievements fetch -q --depth 1 https://github.com/elripalda/RecompAchievements "$RA_SHA"
+  git -C recomp-achievements checkout -q FETCH_HEAD
+fi
+got=$(git -C recomp-achievements rev-parse HEAD)
+if [ "$got" != "$RA_SHA" ]; then echo "ERROR: recomp-achievements is at $got, expected $RA_SHA" >&2; exit 1; fi
+echo "recomp-achievements @ $got"
