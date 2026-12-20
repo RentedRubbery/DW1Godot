@@ -1,0 +1,26 @@
+# Godot cache
+.godot/
+# Original game data must never be committed or shipped in the repo
+data/
+# MT-32 ROMs and audio files
+*.ROM
+*.rom
+*.sf2
+
+# Compiled extension files
+addons/tinsel_mt32/bin/*.dll
+addons/tinsel_mt32/bin/*.so
+addons/tinsel_mt32/bin/*.pdb
+addons/tinsel_mt32/bin/*.lib
+addons/tinsel_mt32/bin/*.exp
+
+# Build files
+build/
+extension/third_party/
+# Local-only: never publish
+Claude outputs/
+docs/other_files/
+bin/~*
+*.tmp
+
+docs/

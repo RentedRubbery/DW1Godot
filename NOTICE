@@ -1,0 +1,85 @@
+DW1Godot
+Copyright (C) 2026 RentedRubbery
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the file LICENSE for the full text.
+
+
+WHAT THIS IS
+------------
+DW1Godot is an unofficial, fan-made engine that runs the original game data of
+Discworld (1995) in the Godot Engine. It contains none of the game's art,
+sound, music, text or other data. Players must supply their own copy of the
+game (Discworld CD v2 files).
+
+This project is not affiliated with, authorised by or endorsed by Sir Terry
+Pratchett's estate, Perfect Entertainment, Teeny Weeny Games, Psygnosis or any
+other rights holder. "Discworld" and everything in the original game belong to
+their respective owners.
+
+
+SOURCE CODE
+-----------
+The complete source code of DW1Godot, including the build files for the MT-32
+extension, is available from the project's GitHub repository (the address on
+the release page this download came from). Under the GPL you may modify and
+redistribute it.
+
+
+CREDITS
+-------
+Created by RentedRubbery, written with the help of Claude (Anthropic).
+
+ScummVM and its tinsel engine
+  The engine was reconstructed by following ScummVM's open-source
+  implementation of the Tinsel engine. ScummVM is the legal property of its
+  developers, whose names are too numerous to list here (see ScummVM's
+  COPYRIGHT file). Licensed GPL v3 or later. https://www.scummvm.org
+
+Sir Terry Pratchett
+  Creator of the Discworld and its characters.
+
+Perfect Entertainment
+  Developers of Discworld (1995).
+
+Teeny Weeny Games
+  Credited in the original game (its logo appears in the opening).
+
+Psygnosis
+  Publisher of Discworld (1995).
+
+
+THIRD-PARTY SOFTWARE
+--------------------
+Godot Engine (https://godotengine.org) - MIT licence
+  Copyright (c) 2014-present Godot Engine contributors.
+  Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+  Licence text: licenses/MIT-Godot.txt
+  The licences of the third-party components inside Godot itself (fonts,
+  image and audio libraries and so on) are listed in
+  licenses/Godot-third-party.txt.
+
+godot-cpp (https://github.com/godotengine/godot-cpp) - MIT licence
+  Used to build the MT-32 extension (version pinned in extension/fetch_deps.sh).
+  Same notice and licence text as Godot.
+
+Munt / libmt32emu (https://github.com/munt/munt) - LGPL 2.1 or later
+  Copyright (C) 2003-2009 Dean Beeler, Jerome Fisher.
+  Copyright (C) 2011-2026 Dean Beeler, Jerome Fisher, Sergey V. Mikayev.
+  Version used: libmt32emu 2.8.6 (see extension/THIRD_PARTY.md).
+  Munt is statically linked into the MT-32 extension library
+  (libtinsel_mt32.windows.template_release.x86_64.dll, and the Linux
+  libtinsel_mt32.linux.template_release.x86_64.so). DW1Godot does not
+  modify Munt. Its source is available at the address above, and the files in
+  extension/ (CMakeLists.txt, fetch_deps.sh and the GitHub workflow) rebuild
+  the library from it. Under the LGPL you may replace Munt with a modified
+  version by rebuilding that library the same way and putting the result in
+  place of the DLL. Licence text: licenses/LGPL-2.1.txt
+
+Roland MT-32 ROMs
+  Not included and not distributed. Players who want MT-32 music supply
+  MT32_CONTROL.ROM and MT32_PCM.ROM from their own hardware or licensed copies.

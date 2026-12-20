@@ -1,0 +1,57 @@
+name: Build Linux release
+
+# Builds the player-ready Linux download (DW1Godot-v<version>-linux-x86_64.tar.gz): the MT-32 library, then the
+# Godot export, then make_release.sh. Run it from the Actions tab ("Run workflow") or by pushing a tag such as v1.0.0.
+# Download the result from the run's "Artifacts" and attach it to the GitHub release. No game files, ROMs or
+# soundfonts are involved; make_release.sh stops if any end up in the package.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+env:
+  GODOT_VERSION: "4.7.2-stable"
+  GODOT_TEMPLATE_DIR: "4.7.2.stable"
+
+jobs:
+  linux-x64:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the MT-32 extension
+        run: |
+          bash extension/fetch_deps.sh
+          cmake -S extension -B build-ext -DCMAKE_BUILD_TYPE=Release -DGODOTCPP_TARGET=template_release
+          cmake --build build-ext --parallel
+          ls -la addons/tinsel_mt32/bin
+
+      - name: Cache Godot and its export templates
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot and the Linux export template
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q -j /tmp/templates.tpz "templates/linux_release.x86_64" "templates/version.txt" -d ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}
+
+      - name: Make the release
+        run: |
+          chmod +x ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 make_release.sh
+          ./make_release.sh ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DW1Godot-linux
+          path: build/*.tar.gz
+          if-no-files-found: error

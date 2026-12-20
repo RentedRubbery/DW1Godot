@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://b576ngysxaosx"]
+
+[ext_resource type="Script" uid="uid://btdg01yjgjw2s" path="res://game/main.gd" id="1"]
+
+[node name="TinselGame" type="Node" unique_id=99956026]
+script = ExtResource("1")
+
+[node name="Runtime" type="Node" parent="." unique_id=603158431]
+
+[node name="Viewport" type="Node2D" parent="." unique_id=1590038476]
+
+[node name="Debug" type="CanvasLayer" parent="." unique_id=2070561964]
+
+[node name="Label" type="Label" parent="Debug" unique_id=1470526017]
+offset_left = 16.0
+offset_top = 16.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "TINSEL GODOT\\nEngine scaffold"

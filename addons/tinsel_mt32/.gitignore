@@ -1,0 +1,6 @@
+bin/*.dll
+bin/*.so
+bin/*.pdb
+bin/*.lib
+bin/*.exp
+licenses/

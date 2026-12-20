@@ -1,0 +1,54 @@
+name: Build MT-32 extension
+
+# Builds addons/tinsel_mt32 (GDExtension wrapping Munt's libmt32emu) for Windows x64 (the
+# shipping target) and Linux x64 (for development/tests). Download the artifact and put the
+# files under addons/tinsel_mt32/bin/ in the project. No ROMs are built, bundled or needed.
+on:
+  push:
+    paths: ["extension/**", ".github/workflows/build-mt32-extension.yml"]
+  pull_request:
+    paths: ["extension/**", ".github/workflows/build-mt32-extension.yml"]
+  workflow_dispatch:
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned third-party sources
+        shell: bash
+        run: bash extension/fetch_deps.sh
+      - name: Configure (MSVC, x64)
+        shell: bash
+        run: cmake -S extension -B build -A x64 -DGODOTCPP_TARGET=template_release
+      - name: Build
+        shell: bash
+        run: cmake --build build --config Release --parallel
+      - name: List output
+        shell: bash
+        run: ls -la addons/tinsel_mt32/bin addons/tinsel_mt32/licenses
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tinsel_mt32-windows-x64
+          path: |
+            addons/tinsel_mt32/bin/*.dll
+            addons/tinsel_mt32/licenses/*
+          if-no-files-found: error
+
+  linux-x64:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned third-party sources
+        run: bash extension/fetch_deps.sh
+      - name: Configure
+        run: cmake -S extension -B build -DCMAKE_BUILD_TYPE=Release -DGODOTCPP_TARGET=template_release
+      - name: Build
+        run: cmake --build build --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tinsel_mt32-linux-x64
+          path: |
+            addons/tinsel_mt32/bin/*.so
+            addons/tinsel_mt32/licenses/*
+          if-no-files-found: error

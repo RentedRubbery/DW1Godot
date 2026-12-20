@@ -1,0 +1,7 @@
+[configuration]
+entry_symbol = "tinsel_mt32_init"
+compatibility_minimum = "4.4"
+
+[libraries]
+windows.x86_64 = "res://addons/tinsel_mt32/bin/libtinsel_mt32.windows.template_release.x86_64.dll"
+linux.x86_64 = "res://addons/tinsel_mt32/bin/libtinsel_mt32.linux.template_release.x86_64.so"
