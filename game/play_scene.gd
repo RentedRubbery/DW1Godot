@@ -98,6 +98,8 @@ func _migrate_old_settings() -> void:
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color.BLACK) # (the engine's own grey would show before anything is drawn)
 	var quick := false
+	for a in OS.get_cmdline_args(): # a launcher passes --data=<folder> without the "--" that separates a user's own arguments
+		if a.begins_with("--data="): _data_arg = a.substr(7)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--data="): _data_arg = a.substr(7)
 		elif a.begins_with("--scene="):
@@ -977,7 +979,16 @@ func _rom_dirs() -> Array:
 			out.append(a.substr(12))
 	for d in [data_dir, data_dir.get_base_dir(), data_dir.path_join("ROMs"), base, base.path_join("ROMs"), res.path_join("data"), res.path_join("data/ROMs"), res.path_join("ROMs")]:
 		out.append(d)
+	for d in _launcher_extra_dirs():
+		out.append(d)
 	return out
+
+## Under RecompLauncher the player's own extras (MT-32 ROMs, SoundFonts) go in the game's data folder, with the game files elsewhere.
+func _launcher_extra_dirs() -> Array:
+	var data := TinselPaths.launcher_data()
+	if data == "":
+		return []
+	return [data, data.path_join("ROMs"), data.path_join("SoundFonts")]
 
 func _soundfont_candidates() -> Array:
 	var out: Array = []
@@ -985,6 +996,7 @@ func _soundfont_candidates() -> Array:
 		if a.begins_with("--soundfont="):
 			out.append(a.substr(12))
 	var dirs: Array = [data_dir, data_dir.get_base_dir(), data_dir.path_join("SoundFonts"), ProjectSettings.globalize_path("res://data"), OS.get_executable_path().get_base_dir(), OS.get_executable_path().get_base_dir() + "/SoundFonts", ProjectSettings.globalize_path("res://"), ProjectSettings.globalize_path("res://") + "SoundFonts"]
+	dirs.append_array(_launcher_extra_dirs())
 	sf_dirs = dirs
 	for d in dirs:
 		if not DirAccess.dir_exists_absolute(d):

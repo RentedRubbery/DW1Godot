@@ -1,8 +1,10 @@
 # DW1Godot
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 A re-implementation of the first point-and-click adventure game, **Discworld (1995)**, in the Godot engine.
 
-Version 1.0.0, 20 December 2026.
+Version 1.0.1, 20 December 2026.
 
 Copyright (C) 2026 RentedRubbery. Licensed under GPL-3.0-or-later; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
@@ -55,6 +57,7 @@ This re-implementation has an autosave feature, but saving manually is still rec
 
 - Saves are in `DW1Godot/data/save`.
 - Configuration files are in `DW1Godot/data/user`.
+- Started from RecompLauncher, both go in `recompdata/save` and `recompdata/user` inside the game's folder instead, and the log is `recompdata/logs/godot.log`. Saves from an earlier non-launcher install are not copied over; copy `data/save` across by hand if you want them.
 
 ## Music
 
@@ -74,6 +77,7 @@ This re-implementation contains various fixes to sprites, audio and speech files
 
 ### Fixes and additions
 
+- Added support for RecompLauncher (1.0.1).
 - Fixed an issue where Rincewind would appear over sprites when using items.
 - Fixed an issue where the sprite for soap bubbles would incorrectly play in the corner of the screen when cleaning the bumper bar.
 - Fixed an issue where Rincewind would clear a cobweb from the Dark Woods after it was already cleared.
@@ -124,7 +128,7 @@ You only need this if you want to build DW1Godot yourself. Players can use the r
 
    Put the library in `addons/tinsel_mt32/bin/`. Without it the game still runs; only the MT-32 option is unavailable.
 3. Put your own game files in `data/` (see above), then open the project in Godot and press Play.
-4. To make a release package, install the Godot export templates and run, on Windows, `make_release.ps1 -Godot "path\to\Godot.exe"` (it writes `build\DW1Godot-v<version>-windows.zip`), or, on Linux, `./make_release.sh /path/to/godot` (it writes `build/DW1Godot-v<version>-linux-x86_64.tar.gz`). Both refuse to finish if any game data ended up in the package. The "Build Linux release" workflow on GitHub (Actions tab, "Run workflow") makes the Linux package for you.
+4. To make a release package, install the Godot export templates and run, on Windows, `make_release.ps1 -Godot "path\to\Godot.exe"` (it writes `build\DW1Godot-v<version>-windows-x64.zip`), or, on Linux, `./make_release.sh /path/to/godot` (it writes `build/DW1Godot-v<version>-linux-x86_64.tar.gz`). Both refuse to finish if any game data ended up in the package. The "Build Linux release" workflow on GitHub (Actions tab, "Run workflow") makes the Linux package for you.
 
 The `docs` folder holds notes on how the engine works, and `tests` holds the headless tests (`godot --headless --path . -s tests/<name>.gd`).
 

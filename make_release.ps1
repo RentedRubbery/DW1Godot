@@ -27,7 +27,7 @@ $ver = $Matches[1]
 $name = "DW1Godot"
 $out = Join-Path $PSScriptRoot "build"
 $stage = Join-Path $out $name
-$zip = Join-Path $out "$name-v$ver-windows.zip"
+$zip = Join-Path $out "$name-v$ver-windows-x64.zip"
 Write-Host "Building $name v$ver"
 
 $dll = "addons\tinsel_mt32\bin\libtinsel_mt32.windows.template_release.x86_64.dll"
@@ -70,6 +70,8 @@ Copy-Item -LiteralPath "README.md" -Destination (Join-Path $stage "README.txt")
 Copy-Item -LiteralPath "LICENSE" -Destination $stage
 Copy-Item -LiteralPath "NOTICE" -Destination $stage
 Copy-Item -LiteralPath "licenses" -Destination $stage -Recurse
+# RecompLauncher reads this from the top of the package, next to the program.
+Copy-Item -LiteralPath "recomplauncher.json" -Destination $stage
 
 # Safety check: no game data, ROMs or soundfonts may ever be in the release.
 $bad = Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object {

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "DW1Godot",
+  "repo": "RentedRubbery/DW1Godot",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your own copy of Discworld 1: the DISCWLD folder (the one with INDEX and the .SCN files)",
+      "formats": [{ "type": "folder" }],
+      "check": { "file": "INDEX" }
+    }
+  ],
+  "start": {
+    "program": ["DW1Godot.exe", "DW1Godot.x86_64"],
+    "args": ["--log-file", "{data}/logs/godot.log", "--data={input:game}"]
+  },
+  "saves": ["{data}/save"],
+  "folders": {
+    "saves": [{ "path": "{data}/save" }],
+    "logs": [{ "path": "{data}/logs" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Saves Folder", "help": "Your saves and the game's autosave.", "open": "saves" }
+  ]
+}

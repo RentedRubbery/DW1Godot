@@ -40,6 +40,8 @@ EOT
 cp README.md "$STAGE/README.txt"
 cp LICENSE NOTICE "$STAGE/"
 cp -r licenses "$STAGE/"
+# RecompLauncher reads this from the top of the package, next to the program.
+cp recomplauncher.json "$STAGE/"
 
 # Safety check: no game data, ROMs or soundfonts may ever be in the release.
 if find "$STAGE" -type f \( -iname '*.scn' -o -iname '*.gra' -o -iname '*.rom' -o -iname '*.sf2' -o -name INDEX -o -iname 'DISCWLD.CD' \) | grep -q . || find "$STAGE" -type d -iname DISCWLD | grep -q .; then

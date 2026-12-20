@@ -39,12 +39,12 @@ func resolve(file_name: String) -> String:
 ## when the game folder sits next to it.
 static func candidate_paths() -> PackedStringArray:
 	var out := PackedStringArray()
-	for arg in OS.get_cmdline_user_args():
+	for arg in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if arg.begins_with("--data="):
-			out.append(arg.substr(7))
+			_add_with_disc_folder(out, arg.substr(7))
 	var from_env := OS.get_environment("TINSEL_DATA")
 	if from_env != "":
-		out.append(from_env)
+		_add_with_disc_folder(out, from_env)
 	var exe_dir := OS.get_executable_path().get_base_dir()
 	out.append(_ci_join(exe_dir, ["DISCWLD"]))
 	out.append(_ci_join(exe_dir, ["data", "DISCWLD"]))
@@ -54,6 +54,12 @@ static func candidate_paths() -> PackedStringArray:
 	out.append(_ci_join(res, ["data", "DISCWLD"])) ## editor/dev convenience
 	out.append(_ci_join(res, ["data"]))
 	return out
+
+## A folder the player points at, and the DISCWLD folder inside it: a launcher hands over whichever folder the player picked,
+## the one holding INDEX or the disc's folder that contains DISCWLD.
+static func _add_with_disc_folder(out: PackedStringArray, path: String) -> void:
+	out.append(path)
+	out.append(_ci_join(path, ["DISCWLD"]))
 
 ## `base` + the folders in `parts`, each matched ignoring letter case when the exact name is not there (Linux file systems care about
 ## case: a copy of the game saved as "discwld" or "Data" must still be found). Names that do not exist are kept as written.

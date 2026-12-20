@@ -26,9 +26,17 @@ static func app_dir() -> String:
 		return ProjectSettings.globalize_path("res://").trim_suffix("/")
 	return OS.get_executable_path().get_base_dir()
 
+## RecompLauncher starts the game with this set to the game's own data folder. Everything the game writes goes under it then.
+const LAUNCHER_ENV := "RECOMPLAUNCHER_DATA"
+
+static func launcher_data() -> String:
+	return OS.get_environment(LAUNCHER_ENV).strip_edges()
+
 static func data_root() -> String:
 	if root_override != "":
 		return root_override
+	if launcher_data() != "":
+		return launcher_data()
 	if _running_a_script():
 		return OS.get_user_data_dir().path_join("test_data") # a test run (godot -s) must never touch the real settings and saves
 	return app_dir().path_join("data")
@@ -62,7 +70,7 @@ static func describe() -> String:
 
 static func _pick(kind: String) -> String:
 	var tries: Array = [data_root().path_join(kind)]
-	if root_override == "":
+	if root_override == "" and launcher_data() == "": # under the launcher nothing is written outside its data folder
 		var docs := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
 		if docs != "":
 			tries.append(docs.path_join(FOLDER).path_join(kind))
@@ -89,6 +97,8 @@ static func _writable(dir: String) -> bool:
 ## Once: bring settings and saves from the earlier place (Godot's user:// folder, under either project name) into the new folders.
 ## Copies only; nothing is moved or deleted, and a file that already exists is never overwritten. Returns a line for the log ("" = nothing).
 static func migrate_old(old_roots: Array = []) -> String:
+	if launcher_data() != "":
+		return "" # a launcher install starts fresh: there is no earlier place to bring files from
 	var marker := user_dir().path_join(MARKER)
 	if FileAccess.file_exists(marker):
 		return ""
