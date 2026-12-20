@@ -44,7 +44,7 @@ jobs:
       - name: Configure
         run: cmake -S extension -B build -DCMAKE_BUILD_TYPE=Release -DGODOTCPP_TARGET=template_release
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --parallel 3
       - uses: actions/upload-artifact@v4
         with:
           name: tinsel_mt32-linux-x64

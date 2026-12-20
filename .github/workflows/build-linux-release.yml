@@ -23,7 +23,7 @@ jobs:
         run: |
           bash extension/fetch_deps.sh
           cmake -S extension -B build-ext -DCMAKE_BUILD_TYPE=Release -DGODOTCPP_TARGET=template_release
-          cmake --build build-ext --parallel
+          cmake --build build-ext --parallel 3
           ls -la addons/tinsel_mt32/bin
 
       - name: Cache Godot and its export templates

@@ -55,7 +55,8 @@ var _splash_base: Dictionary = {}
 var pad := TinselGamepad.new() ## the Game Controls page's choices (and the controller's button table)
 var backdrop: Backdrop ## the blurred scene behind the picture when the side bars show art
 var _origin := Vector2.ZERO ## where the picture's top-left sits in the window (window pixels)
-var _scale_px := 1.0 ## window pixels per picture pixel
+var _scale_px := 1.0 ## window pixels per picture pixel (across)
+var _scale_y := 1.0 ## window pixels per picture pixel (down): the same, or 1.2 times it in the original 4:3 shape
 var _pad_pos := Vector2.ZERO ## the controller cursor's own position (window pixels)
 var _pad_active := false ## the controller is steering the pointer (the OS mouse is not moved at all: the game keeps its own position)
 var _mouse_seen := Vector2(-100, -100) ## where the real mouse was when the controller took over: if it moves, the mouse takes over again
@@ -360,7 +361,7 @@ func _apply_display() -> void:
 
 ## The mouse in picture pixels (base size), and in the 320x200 scene's pixels kept inside the picture.
 func _mouse_px() -> Vector2:
-	return (_ptr() - _origin) / _scale_px
+	return (_ptr() - _origin) / Vector2(_scale_px, _scale_y)
 
 ## The pointer in window pixels: the controller's own position while it is steering, otherwise the real mouse.
 func _ptr() -> Vector2:
@@ -387,17 +388,18 @@ func _layout_picture() -> void:
 	var ws := get_viewport().get_visible_rect().size
 	if ws.x <= 0.0:
 		return
-	var lay := TinselDisplaySettings.layout(ws, base_size(), display.filter == "whole")
+	var lay := TinselDisplaySettings.layout(ws, base_size(), display.filter == "whole", display.stretch())
 	_scale_px = lay["scale"]
+	_scale_y = lay["scale_y"]
 	_origin = lay["origin"]
 	position = _origin
-	scale = Vector2(_scale_px, _scale_px)
-	label.position = _origin + Vector2(8, 340) * _scale_px
-	label.scale = Vector2(_scale_px, _scale_px)
+	scale = Vector2(_scale_px, _scale_y)
+	label.position = _origin + Vector2(8, 340) * Vector2(_scale_px, _scale_y)
+	label.scale = Vector2(_scale_px, _scale_y)
 	var art := display.bars != "black" and rt != null
 	backdrop.visible = art
 	if art:
-		backdrop.area = Rect2(-_origin / _scale_px, ws / _scale_px)
+		backdrop.area = Rect2(-_origin / Vector2(_scale_px, _scale_y), ws / Vector2(_scale_px, _scale_y))
 		var d := display.bars_dim() * (session.brightness if session != null else 1.0)
 		backdrop.tint = Color(d, d, d, 1.0)
 		backdrop.queue_redraw()
@@ -436,7 +438,7 @@ func _process(delta: float) -> void:
 	if rt.host.cursor_warp != null: # MOVECURSOR
 		var w: Vector2i = rt.host.cursor_warp - rt.host.scroll
 		rt.host.cursor_warp = null
-		var wpos := Vector2(w) * SCALE * _scale_px + _origin
+		var wpos := Vector2(w) * SCALE * Vector2(_scale_px, _scale_y) + _origin
 		if _pad_active:
 			_pad_pos = wpos
 		else:
@@ -663,7 +665,27 @@ func _give_to_luggage(id: int) -> String:
 func _on_title() -> bool:
 	return rt != null and TinselAdditions.title_menu_active(rt.host.scene_label)
 
+## The three opening logos (Psygnosis, TWG, Perfect1) have no pause menu: Esc (or the pad's pause) skips them straight to the title.
+func _on_logos() -> bool:
+	return rt != null and ["PSYGNOSI.SCN", "TWG.SCN", "PERFECT1.SCN"].has(rt.host.scene_label.to_upper())
+
+func _skip_logos() -> void:
+	var fi := rm.handles.find_by_name("TITLE.SCN")
+	if fi < 0:
+		return
+	var fresh := TinselSession.new()
+	fresh.scene_changed.connect(_on_scene_changed)
+	_configure_fades(fresh)
+	if not fresh.start(rm, fi, 1):
+		return
+	audio.synth.stop()
+	fresh.begin_fade_in()
+	session = fresh
+
 func _open_menu() -> void:
+	if _on_logos():
+		_skip_logos()
+		return
 	menu.title_mode = _on_title()
 	menu.save_reason = TinselQuickSave.refusal(session)
 	menu.open(rt.host)
@@ -684,7 +706,7 @@ func _pad_poll(delta: float) -> void:
 	if id < 0:
 		return
 	var tilt := Vector2(Input.get_joy_axis(id, JOY_AXIS_RIGHT_X), Input.get_joy_axis(id, JOY_AXIS_RIGHT_Y))
-	var step := TinselGamepad.stick_step(tilt, delta) * _scale_px
+	var step := TinselGamepad.stick_step(tilt, delta) * Vector2(_scale_px, _scale_y)
 	if step == Vector2.ZERO:
 		return
 	_pad_nav = false
@@ -692,7 +714,7 @@ func _pad_poll(delta: float) -> void:
 		_pad_pos = get_viewport().get_mouse_position()
 		_mouse_seen = _pad_pos
 		_pad_active = true
-	var b := Vector2(base_size()) * _scale_px
+	var b := Vector2(base_size()) * Vector2(_scale_px, _scale_y)
 	_pad_pos += step
 	_pad_pos.x = clampf(_pad_pos.x, _origin.x, _origin.x + b.x - 1.0)
 	_pad_pos.y = clampf(_pad_pos.y, _origin.y, _origin.y + b.y - 1.0)

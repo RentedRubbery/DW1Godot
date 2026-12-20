@@ -186,7 +186,7 @@ func _spec() -> Array:
 		Page.RESTART, Page.QUIT: return [98, 53, 4, 2]
 		Page.LOAD, Page.SAVE: return [20, 16, 10, 6]
 		Page.HINTS: return [7, 10, 11, 6]
-		Page.DISPLAY: return [47, 40, 8, 3]
+		Page.DISPLAY: return [47, 40, 8, 4]
 		Page.CONTROLS: return [20, 16, 10, 6]
 	return [72, 10, 6, 6] # nine boxes now (Display is ours), so the window is one cell taller and sits higher
 
@@ -225,7 +225,8 @@ func elements() -> Array:
 					"rect": Rect2i(wr.position.x + CTRL_ROW_X, wr.position.y + SOUND_ROW_Y, CTRL_ROW_W, BOX_H)})
 		Page.DISPLAY:
 			var dv := [["full", "Full screen: " + ("On" if display.fullscreen else "Off"), true],
-				["filter", "Picture: " + display.filter_text(), true], ["bars", "Side bars: " + display.bars_text(), true]]
+				["filter", "Picture: " + display.filter_text(), true], ["bars", "Side bars: " + display.bars_text(), true],
+				["aspect", "Shape: " + display.aspect_text(), true]]
 			for i in dv.size():
 				out.append({"id": dv[i][0], "kind": "choice", "enabled": dv[i][2], "cs": -1, "text": dv[i][1],
 					"rect": Rect2i(wr.position.x + DISP_ROW_X, wr.position.y + BOX_Y + i * BOX_PITCH, DISP_ROW_W, BOX_H)})
@@ -297,7 +298,7 @@ func activate(i: int) -> void:
 		"sound": _go(Page.SOUND, 0)
 		"display": _go(Page.DISPLAY, 0)
 		"control": _go(Page.CONTROLS, 0)
-		"size", "full", "filter", "bars", "device", "pad", "renderer", "autosave": _cycle_choice(String(list[i]["id"]), 1)
+		"size", "full", "filter", "bars", "aspect", "device", "pad", "renderer", "autosave": _cycle_choice(String(list[i]["id"]), 1)
 		"subtitles": _go(Page.SUBTITLES, 0)
 		"restart":
 			if title_mode:
@@ -346,7 +347,7 @@ func adjust(i: int, dir: int, fine: bool = false) -> void:
 
 func _cycle_choice(id: String, dir: int) -> void:
 	match id:
-		"size", "full", "filter", "bars": display.cycle(id, dir)
+		"size", "full", "filter", "bars", "aspect": display.cycle(id, dir)
 		"device", "pad": gamepad.cycle(id, dir)
 		"autosave":
 			if game != null:
