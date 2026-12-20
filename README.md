@@ -78,6 +78,7 @@ This re-implementation contains various fixes to sprites, audio and speech files
 ### Fixes and additions
 
 - Added support for RecompLauncher (1.0.1).
+- Recomp Achievements (work in progress): the game reports achievement events to RecompLauncher when started from it. Nothing changes otherwise. The list is in `achievements/`.
 - Fixed an issue where Rincewind would appear over sprites when using items.
 - Fixed an issue where the sprite for soap bubbles would incorrectly play in the corner of the screen when cleaning the bumper bar.
 - Fixed an issue where Rincewind would clear a cobweb from the Dark Woods after it was already cleared.

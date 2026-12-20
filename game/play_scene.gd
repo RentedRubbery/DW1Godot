@@ -45,6 +45,7 @@ var menu: TinselPauseMenu ## Esc: pause menu / options (step 16)
 var display := TinselDisplaySettings.new() ## the Display page's choices (window size, full screen, scaling, side bars)
 var game := TinselGameSettings.new() ## play choices (autosave on/off)
 var autosave := TinselAutosave.new() ## addition 23
+var achievements := TinselAchievements.new() ## RecompLauncher achievements: events only, nothing visible
 var icon := TinselSaveIcon.new() ## the white Luggage shown while the game saves
 var _splash_active := false
 var _splash_t := 0.0
@@ -219,6 +220,7 @@ func _boot_game() -> void:
 	pad.load_saved()
 	game.load_saved()
 	autosave.settings = game
+	achievements.start()
 	TinselSplash.front_end = true
 	menu = TinselPauseMenu.new(audio.settings, display, pad)
 	menu.audio = audio
@@ -453,6 +455,7 @@ func _process(delta: float) -> void:
 			session.tick()
 			if autosave.update(session):
 				icon.show()
+			achievements.update(session)
 	if _goodbye_ctx != null:
 		_goodbye_left -= delta
 		if _goodbye_ctx.is_finished() or _goodbye_left <= 0.0:
@@ -1005,3 +1008,6 @@ func _soundfont_candidates() -> Array:
 			if f.to_lower().ends_with(".sf2"):
 				out.append(d.path_join(f))
 	return out
+
+func _exit_tree() -> void:
+	achievements.shutdown()

@@ -109,7 +109,7 @@ func _initialize() -> void:
 	ck(disp.filter == "smooth", "clicking a row steps it")
 	ck(m._page_note() == "" or m._page_note() != null, "page note available")
 	m.selected = 1
-	ck(m._page_note() == TinselPauseMenu.DISPLAY_NOTES["filter:smooth"], "the note explains the selected picture mode")
+	ck(m._page_note() == "", "the display page has no explanation line under the window")
 	m.key(KEY_ESCAPE)
 	ck(m.page == TinselPauseMenu.Page.MAIN and m.selected == 3, "Esc goes back to the Display row")
 	m.selected = 5

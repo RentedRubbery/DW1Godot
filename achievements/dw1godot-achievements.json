@@ -1,0 +1,174 @@
+{
+  "format": 1,
+  "game": "dw1godot",
+  "source": "events",
+  "versions": ">=1.0.1",
+  "achievements": [
+    {
+      "id": 1,
+      "title": "Which Way is Wednesday?",
+      "description": "Cause a rift in time.",
+      "points": 10,
+      "event": "time_rift",
+      "icon": "hourglass"
+    },
+    {
+      "id": 2,
+      "title": "Dimensionally Challenged",
+      "description": "Annoy Rincewind one too many times.",
+      "points": 10,
+      "event": "rincewind_annoyed",
+      "icon": "sparkles"
+    },
+    {
+      "id": 3,
+      "title": "Forgetting Something?",
+      "description": "Climb up to the tower without the mirror in Rincewind's inventory.",
+      "points": 10,
+      "type": "missable",
+      "event": "tower_without_mirror",
+      "icon": "mountain"
+    },
+    {
+      "id": 4,
+      "title": "Spicy Wings",
+      "description": "See the Swamp Dragon explode.",
+      "points": 5,
+      "event": "swamp_dragon_explodes",
+      "icon": "flame"
+    },
+    {
+      "id": 5,
+      "title": "Satisfying Stretch",
+      "description": "Stretch the Fool on the rack.",
+      "points": 5,
+      "event": "fool_stretched",
+      "icon": "steps"
+    },
+    {
+      "id": 6,
+      "title": "One for the Road",
+      "description": "Take a gulp of Elderberry wine.",
+      "points": 5,
+      "event": "wine_gulp",
+      "icon": "gem"
+    },
+    {
+      "id": 7,
+      "title": "He's Not Heavy, He's my Librarian",
+      "description": "Feed the librarian a banana for no real reason.",
+      "points": 10,
+      "event": "librarian_banana",
+      "icon": "book"
+    },
+    {
+      "id": 8,
+      "title": "Pencil Head the Hero",
+      "description": "Earn 1 in 1,000,000 on the hero calculator.",
+      "points": 25,
+      "event": "hero_calculator_best",
+      "icon": "swords"
+    },
+    {
+      "id": 9,
+      "title": "Blah Blah Blah Spoons",
+      "description": "Learn the password for the hideout.",
+      "points": 10,
+      "event": "hideout_password",
+      "icon": "key"
+    },
+    {
+      "id": 10,
+      "title": "The Best Game You Aren't Playing",
+      "description": "Make Rincewind come and find you.",
+      "points": 10,
+      "event": "rincewind_finds_you",
+      "icon": "timer"
+    },
+    {
+      "id": 11,
+      "title": "Sapient Impairedwood",
+      "description": "The Luggage has enjoyed a tipple.",
+      "points": 5,
+      "event": "luggage_wine",
+      "icon": "gem"
+    },
+    {
+      "id": 12,
+      "title": "Sore Ass",
+      "description": "Throw an egg at the donkey in the stocks.",
+      "points": 5,
+      "event": "donkey_egg",
+      "icon": "target"
+    },
+    {
+      "id": 13,
+      "title": "Plot Modifiers and Moderators",
+      "description": "Talk to the Strange Man.",
+      "points": 10,
+      "type": "missable",
+      "event": "strange_man",
+      "icon": "secret"
+    },
+    {
+      "id": 14,
+      "title": "#$%&*",
+      "description": "Rincewind was the first to say it.",
+      "points": 10,
+      "event": "swear_egg",
+      "icon": "bomb"
+    },
+    {
+      "id": 15,
+      "title": "Who's Collecting Now?",
+      "description": "Throw a second tomato at the Tax Collector.",
+      "points": 10,
+      "event": "tax_collector_tomato2",
+      "icon": "target"
+    },
+    {
+      "id": 16,
+      "title": "They're Collectible!",
+      "description": "Collect all available stuffed toys from the toy store.",
+      "points": 10,
+      "event": "toys_collected",
+      "icon": "gift"
+    },
+    {
+      "id": 17,
+      "title": "The Detectorist",
+      "description": "Find all the items for the Arch Chancellor and find the dragon.",
+      "points": 25,
+      "type": "progression",
+      "event": "act1_complete",
+      "icon": "compass"
+    },
+    {
+      "id": 18,
+      "title": "Ash 4 Gold",
+      "description": "Get all of the gold artifacts and get yourself in trouble.",
+      "points": 25,
+      "type": "progression",
+      "event": "act2_complete",
+      "icon": "coins"
+    },
+    {
+      "id": 19,
+      "title": "The Hero We Don't Deserve",
+      "description": "Find all the components to make yourself a hero.",
+      "points": 25,
+      "type": "progression",
+      "event": "act3_complete",
+      "icon": "shield"
+    },
+    {
+      "id": 20,
+      "title": "Pub Anyone?",
+      "description": "Put an end to the dragon threat and grab yourself a pint.",
+      "points": 50,
+      "type": "win",
+      "event": "game_complete",
+      "icon": "trophy"
+    }
+  ]
+}

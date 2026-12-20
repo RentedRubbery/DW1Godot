@@ -67,13 +67,6 @@ const CTRL_HELP_Y := 58 ## first line of the controls list, from the window top
 const CTRL_HELP_PITCH := 13
 const CTRL_HELP_ACTION_X := 100 ## where the second column starts, from the window left
 const DISPLAY_LABEL := "Display"
-const DISPLAY_NOTES := {
-	"full": "The picture scales to fit; bars fill the rest (drag the window edge to resize it)",
-	"filter:sharp": "Hard pixel edges (the original look)",
-	"filter:smooth": "Blends the pixels; a little softer",
-	"filter:whole": "Whole-number zoom only: crisp, may leave a border",
-	"bars": "What fills the space beside the picture",
-}
 
 ## Hint page (addition 4): a wider window (11 cells = 305 px) with the same list frame, scroll column and tick/cross column as Load/Save.
 ## The button that opens it sits at the very top-left of the screen (not of the window), shown on the main page while a game is on.
@@ -784,14 +777,7 @@ func _compose_help(img: Image, wr: Rect2i) -> void:
 
 ## The line under the window that belongs to the page itself (the selected setting's explanation, a missing controller).
 func _page_note() -> String:
-	if page == Page.DISPLAY:
-		var list := elements()
-		if selected >= 0 and selected < list.size():
-			var id := String(list[selected]["id"])
-			if id == "filter":
-				return String(DISPLAY_NOTES["filter:" + display.filter])
-			return String(DISPLAY_NOTES.get(id, ""))
-	elif page == Page.SUBTITLES and game != null:
+	if page == Page.SUBTITLES and game != null:
 		return "Saves when you arrive somewhere new. The white Luggage shows when it does."
 	elif page == Page.SOUND and audio != null:
 		var sl := elements()

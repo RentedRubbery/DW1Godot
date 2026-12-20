@@ -89,7 +89,14 @@ static func extra_actor_colour(actor: int) -> Variant:
 		return EXTRA_ACTOR_COLOURS[actor]
 	return null
 
+## ===== The title screen's "Press F1 for Menu." (text id 5971) now says what is true: the menu opens on any key or click (and Esc is the menu in the game).
+const TITLE_MENU_TEXT := "title_menu_text"
+const TITLE_MENU_TEXT_ID := 5971
+const TITLE_MENU_TEXT_NEW := "Press Any Key for Menu."
+
 static func extra_text(id: int) -> Variant:
+	if id == TITLE_MENU_TEXT_ID and on(TITLE_MENU_TEXT) and on(TITLE_MENU):
+		return TITLE_MENU_TEXT_NEW
 	if id >= FIRST_NEW_TEXT_ID and on(DUNGEON_CELL_LABEL) and EXTRA_TEXT.has(id):
 		return EXTRA_TEXT[id]
 	return null
@@ -124,6 +131,7 @@ static func virtual_script(handle: int) -> PackedByteArray:
 	if handle == GOODBYE_SCRIPT and on(GOODBYE_QUIT):
 		return _goodbye_script()
 	if handle == SWEAR_SCRIPT and on(SWEAR_EGG):
+		TinselAchievements.queue(TinselAchievements.E_SWEAR) # the egg has been set off
 		return _swear_script()
 	if handle == CREDITS_SAY_SCRIPT and on(CREDITS_SEQ):
 		return _credits_say_script()
