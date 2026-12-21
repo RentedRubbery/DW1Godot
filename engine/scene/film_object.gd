@@ -49,6 +49,8 @@ func lowest_initial() -> int:
 func tick() -> bool:
 	if finished:
 		return true
+	if player.stepper.finished and _holds_at_end():
+		return false # the reel is over but its picture stays up until another film takes the actor over (or the scene ends)
 	# t1PlayReel: stepCount cycles 0..speed-1; frameCount++ when it wraps to 0
 	if _tick_in_frame == 0:
 		steps += 1
@@ -63,9 +65,16 @@ func tick() -> bool:
 			for _skip in int(hold["to"]) - int(hold["from"]):
 				player.tick() # S55: jump over the repeated faces, on to the scream
 	player.tick()
-	if player.stepper.finished:
+	if player.stepper.finished and not _holds_at_end():
 		finished = true
 	return finished
+
+## Films whose last picture stays on screen when they end (the original drops the sprite for a moment before the next film starts).
+## DUNGEON 31839894: the Fool being stretched on the rack; he vanished until his next film started.
+const HOLD_AT_END := {0x31839894: true}
+
+func _holds_at_end() -> bool:
+	return HOLD_AT_END.has(film_handle) and TinselFixes.on(TinselFixes.FOOL_HOLDS_AFTER_STRETCH)
 
 ## S55 (bug 5, X5): CUTPUB's troll (actor 310, reel 0 of film 3B80A5F8) is one 116-frame reel: a 12-frame cycle of faces repeats
 ## through frames 0-53, then frames 54-66 are the scream (the troll cowering, mouth open), frames 67-85 the door going off, and

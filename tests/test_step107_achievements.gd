@@ -79,13 +79,27 @@ func _initialize() -> void:
 	for t in 30:
 		s.tick(); a.update(s)
 	s.runtime.host.globals[281] = 1
-	s.runtime.host.add_to_inventory(1, 263)
+	s.runtime.host.add_to_inventory(2, 263) # box 2 is Rincewind's, box 1 the Luggage's
 	_go(s, a, rm, "SPIRE.SCN")
-	ck(not a.fired.has("tower_without_mirror"), "with the mirror: no")
-	s.runtime.host.inventory[1].erase(263)
+	ck(not a.fired.has("tower_without_mirror"), "Rincewind has the mirror: no")
+	s.runtime.host.inventory[2].erase(263)
 	_go(s, a, rm, "STREET.SCN")
 	_go(s, a, rm, "SPIRE.SCN")
-	ck(a.fired.has("tower_without_mirror"), "without the mirror: yes")
+	ck(not a.fired.has("tower_without_mirror"), "the mirror no longer exists (used up): no")
+	s.runtime.host.add_to_inventory(1, 263)
+	_go(s, a, rm, "STREET.SCN")
+	_go(s, a, rm, "SPIRE.SCN")
+	ck(a.fired.has("tower_without_mirror"), "the mirror is in the Luggage: yes")
+	var am := TinselAchievements.new()
+	var sm := TinselSession.new()
+	sm.start(rm, rm.handles.find_by_name("STREET.SCN"), 1)
+	for t in 30:
+		sm.tick(); am.update(sm)
+	sm.runtime.host.globals[281] = 1
+	sm.runtime.host.add_to_inventory(1, 263)
+	sm.runtime.host.add_to_inventory(1, 224)
+	_go(sm, am, rm, "SPIRE.SCN")
+	ck(not am.fired.has("tower_without_mirror"), "mirror and Dragon Breath both in the Luggage: no")
 	a = TinselAchievements.new()
 	s = TinselSession.new()
 	s.start(rm, rm.handles.find_by_name("STREET.SCN"), 1)
@@ -162,7 +176,18 @@ func _initialize() -> void:
 	ck(not a.fired.has("hero_calculator_best"), "picks alone are not the result")
 	gl[96] = 1
 	s.tick(); a.update(s)
-	ck(a.fired.has("hero_calculator_best"), "the six picks and the result read out: 1 in 1,000,000")
+	ck(not a.fired.has("hero_calculator_best"), "not yet: the guard has not finished")
+	s.runtime.host.info.name = "CITYGATE.SCN"
+	TinselAchievements.on_library(s.runtime.host, "TALK", PackedInt32Array([0, 5721]))
+	s.tick(); a.update(s)
+	var talk := TinselTextItem.new()
+	talk.kind = "talk"
+	s.runtime.host.text_items.append(talk)
+	s.tick(); a.update(s)
+	ck(not a.fired.has("hero_calculator_best"), "still not: he is still speaking")
+	s.runtime.host.text_items.erase(talk)
+	s.tick(); a.update(s)
+	ck(a.fired.has("hero_calculator_best"), "after \"it may just work\": 1 in 1,000,000")
 	var b := TinselAchievements.new()
 	var s3 := TinselSession.new()
 	s3.start(rm, rm.handles.find_by_name("STREET.SCN"), 1)
@@ -186,6 +211,8 @@ func _initialize() -> void:
 		["PLAY", [553685036, -1, -1, -1, 0, 0], "CELLAR", "wine_gulp"],
 		["PLAY", [402969808, -1, -1, -1, 0, 0], "SQUARE3", "donkey_egg"],
 		["DELINV", [311], "MINE", "luggage_wine"],
+		["DELINV", [314], "SQUARE2", "cook_tomato"],
+		["TALKAT", [0, 0, 3471], "ENDGAME", "game_complete"],
 		["PLAY", [830707860, -1, -1, -1, 0, 0], "DUNGEON", "fool_stretched"],
 	]
 	for c in calls:
@@ -224,6 +251,19 @@ func _initialize() -> void:
 	TinselAchievements.on_library(bs.runtime.host, "DELINV", PackedInt32Array([190]))
 	bw.update(bs)
 	ck(bw.fired.has("librarian_banana"), "banana for no real reason")
+	# egg, tomato and banana at once, across the hand and both inventories
+	var eb := TinselAchievements.new()
+	var se := TinselSession.new()
+	se.start(rm, rm.handles.find_by_name("STREET.SCN"), 1)
+	for i in 5:
+		se.tick(); eb.update(se)
+	se.runtime.host.add_to_inventory(2, 226)
+	se.runtime.host.add_to_inventory(1, 314)
+	se.tick(); eb.update(se)
+	ck(not eb.fired.has("egg_tomato_banana"), "two of three: no")
+	se.runtime.host.held_object = 190
+	se.tick(); eb.update(se)
+	ck(eb.fired.has("egg_tomato_banana"), "egg, tomato, banana (hand + both boxes): yes")
 	# a game loaded with both toys: nothing handed out
 	a = TinselAchievements.new()
 	var s2 := TinselSession.new()

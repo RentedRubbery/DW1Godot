@@ -12,6 +12,12 @@ static var off: Dictionary = {} ## name -> true
 static func on(fix_name: String) -> bool:
 	return enabled and not off.has(fix_name)
 
+const ACT4_CLEARS_ITEMS := "act4_clears_items" ## Act IV starts without the Act I-III story items (spell, moustache, swords, soot, Eye of Offler, birthmark)
+const ACT4_ITEMS := [302, 264, 306, 307, 299, 300, 228, 192] ## Spell, Moustache, Sword (polink / ting), Soot (on the wall / used), Eye of Offler, Birthmark
+const RAMKIN_PATH_FLASH := "ramkin_path_flash" ## RAMKIN: after Lady Ramkin's "come round the back" (text 2903) the Path exit's tag (exit 396) flashes four times so the player sees where to go
+const CUP_SEE_THROUGH := "cup_see_through" ## the glass in Rincewind's hands under the drainpipe (film 1D010624 frames 10-23) is redrawn see-through (47 pixels)
+const SOAPY_BRUSH_SWAP := "soapy_brush_swap" ## LIVERY: once the soapy brush (205) has scrubbed the bumper bar it is swapped for the plain brush (204) again; the original keeps the soapy one in the inventory
+const FOOL_HOLDS_AFTER_STRETCH := "fool_holds_after_stretch" ## DUNGEON film 31839894 (the Fool on the rack): the last frame stays up instead of the sprite vanishing before the next film
 const NET_RESPAWN := "net_respawn" ## R35: RECEPTIO hangs the butterfly net on the wall on every visit (global 56 is set once, never cleared)
 const HELD_TO_INVENTORY := "held_to_inventory" ## R44: picking up an object while holding another one puts the first back (the window ladder)
 const WALK_ENDS_LOOP_FILM := "walk_ends_loop_film" ## R78: a walk starting for a hidden mover ends the never-ending film that stood in for it (KITCHEN: Rincewind stayed sitting beside the standing one after the cook's pan)

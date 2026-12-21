@@ -27,6 +27,8 @@ const E_LUGGAGE := "luggage_wine"
 const E_EGG := "donkey_egg"
 const E_STRANGE := "strange_man"
 const E_TOMATO := "tax_collector_tomato2"
+const E_COOK := "cook_tomato"
+const E_BASKET := "egg_tomato_banana"
 const E_FOOL := "fool_stretched"
 
 ## Globals of the game's scripts (checked against the p-code in the disassembly notes).
@@ -38,9 +40,13 @@ const G_CALC_SUM := 94 ## the sum of the picks: 1000 = "a million to one" (only 
 const G_CALC_SIX := [86, 87, 88, 91, 92, 93] ## talisman, moustache, tattoo, spell, camouflage, sword
 const G_CALC_OTHERS := [89, 90] ## the mask and the posing pouch (not story picks)
 
+const TEXT_HERO_END := 5721 ## CITYGATE: the guard's "But then again it may just work!"
+const TEXT_DEATH_BUGGER := 3471 ## ENDGAME: Death's "oh, bugger" - the dragon is done for, the win
 const TEXT_ANNOYED := 3646 ## Rincewind takes the cursor away
-const TEXT_SPOONS := 3239 ## On "Simon Says" and Rince is in the altar
+const TEXT_SPOONS := 3239 ## "It's blah blah blah spoons blah blah blah swordfish..."
 const TEXT_STRANGE := 3383 ## the Strange Man (Redmond Herring) line the achievement waits for
+const OBJ_TOMATO := 314
+const OBJ_EGG := 226
 const OBJ_WINE := 311
 const OBJ_BANANA := 190
 const FILM_BARREL_GULP := 553685036 ## CELLAR: tag 13 used with an empty hand
@@ -55,6 +61,7 @@ const OBJ_DRAGON_BREATH := 224
 static var device: Object = null ## the native TinselAchievementsDevice, when the library has it (one per run: the library is process-wide)
 var fired: Array = [] ## names sent this run, for the log and the tests
 var _sent := {} ## name -> true: each is sent once per run
+static var hero_line_called := false
 static var _queue: Array = [] ## events raised from static code (scripts we invented); sent on the next update
 
 var _session_id := 0
@@ -62,7 +69,11 @@ var _scene := ""
 var _prev_scene := ""
 var _credits_seen := false
 var _ever_breath := false
-var _toys_at_load := false ## a save that already holds both toys does not hand the achievement out
+var _hero_armed := false ## the calculator has read out exactly the six story picks
+var _hero_state := 0 ## 0 = none, 1 = the guard's last line has been called, 2 = it is on screen
+var _hero_wait := 0
+var _toys_at_load := false
+var _basket_at_load := false ## a save that already holds both toys does not hand the achievement out
 var _g := {} ## global number -> its value at the last look
 
 func start() -> void:
@@ -104,6 +115,10 @@ static func on_library(host: TinselSceneHost, lib_name: String, args: PackedInt3
 	var scene := host.info.name.to_upper().trim_suffix(".SCN")
 	match lib_name:
 		"TALK", "TALKAT", "TALKATS":
+			if args.has(TEXT_HERO_END) and scene == "CITYGATE":
+				hero_line_called = true
+			if args.has(TEXT_DEATH_BUGGER) and scene == "ENDGAME":
+				queue(E_GAME)
 			if args.has(TEXT_ANNOYED):
 				queue(E_ANNOYED)
 			elif args.has(TEXT_SPOONS) and scene == "PASTHIDE":
@@ -120,6 +135,8 @@ static func on_library(host: TinselSceneHost, lib_name: String, args: PackedInt3
 		"DELINV":
 			if args[0] == OBJ_WINE and scene == "MINE":
 				queue(E_LUGGAGE)
+			elif args[0] == OBJ_TOMATO and scene == "SQUARE2":
+				queue(E_COOK) # the throw at the man in the stocks has finished (SQUARE2's only DELINV of the tomato)
 			elif args[0] == OBJ_BANANA and scene == "LIBRARY":
 				# The banana is wanted in two places in the story; any other time it is "for no real reason".
 				var gl := host.globals
@@ -149,6 +166,7 @@ func update(session: TinselSession) -> void:
 			device.call("save_loaded")
 		_remember(gl)
 		_toys_at_load = _has_both_toys(session)
+		_basket_at_load = _has(session, OBJ_EGG) and _has(session, OBJ_TOMATO) and _has(session, OBJ_BANANA)
 		_check_state(session, true)
 		return
 	if scene != _scene:
@@ -162,8 +180,30 @@ func update(session: TinselSession) -> void:
 			fire(E_GAME)
 	if not session.in_hopper():
 		_globals_changed(gl)
+		_hero_line(session)
 	_remember(gl)
 	_check_state(session, false)
+
+## "But then again it may just work!" is the guard's last line: the achievement comes once he has finished saying it.
+func _hero_line(session: TinselSession) -> void:
+	if hero_line_called:
+		hero_line_called = false
+		if _hero_armed:
+			_hero_state = 1
+			_hero_wait = 0
+	if _hero_state == 0:
+		return
+	_hero_wait += 1
+	var speaking := false
+	for t in session.runtime.host.text_items:
+		if t.kind == "talk":
+			speaking = true
+	if _hero_state == 1 and speaking:
+		_hero_state = 2
+	elif (_hero_state == 2 and not speaking) or _hero_wait > 900:
+		_hero_state = 0
+		_hero_armed = false
+		fire(E_HERO)
 
 func _gv(n: int) -> int:
 	return int(_g.get(n, 0))
@@ -198,8 +238,7 @@ func _globals_changed(gl: PackedInt32Array) -> void:
 			ok = ok and gl[n] == 1
 		for n in G_CALC_OTHERS:
 			ok = ok and gl[n] == 0
-		if ok:
-			fire(E_HERO)
+		_hero_armed = ok # fired once the guard has finished his last line (see update)
 
 func _arrived(session: TinselSession, scene: String) -> void:
 	match scene:
@@ -209,9 +248,12 @@ func _arrived(session: TinselSession, scene: String) -> void:
 		"CLOSEUP":
 			fire(E_SCREENSAVER) # only the idle screen (DW.SCN) sends the player there; the scene menu that also does is not in the game
 		"SPIRE":
-			# Act I only, before Dragon Breath, and no mirror on Rincewind.
+			# Act I only: the mirror is in the Luggage (so Rincewind goes up without it), and neither Rincewind nor the Luggage
+			# has Dragon Breath. A mirror that no longer exists (used up) or one that Rincewind carries is not it.
 			var gl := session.runtime.host.globals
-			if gl.size() > G_ACT and gl[G_ACT] == 1 and not _ever_breath and not _has(session, OBJ_MIRROR):
+			var h := session.runtime.host
+			var rincewind_has: bool = h.held_object == OBJ_MIRROR or h.inventory[2].has(OBJ_MIRROR)
+			if gl.size() > G_ACT and gl[G_ACT] == 1 and not _ever_breath and not _has(session, OBJ_DRAGON_BREATH) and h.inventory[1].has(OBJ_MIRROR) and not rincewind_has:
 				fire(E_NO_MIRROR)
 
 func _has(session: TinselSession, id: int) -> bool:
@@ -223,6 +265,8 @@ func _check_state(session: TinselSession, earlier: bool) -> void:
 		_ever_breath = true
 	if not earlier and not _toys_at_load and _has_both_toys(session):
 		fire(E_TOYS)
+	if not earlier and _has(session, OBJ_EGG) and _has(session, OBJ_TOMATO) and _has(session, OBJ_BANANA) and not _basket_at_load:
+		fire(E_BASKET)
 
 func _has_both_toys(session: TinselSession) -> bool:
 	return _has(session, OBJ_DINOSAUR) and _has(session, OBJ_DONKEY)

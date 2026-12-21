@@ -9,7 +9,7 @@ extends RefCounted
 ## (Project > Tools > Run Instances > Customize, or the "Run Instance" arguments); --debug-tools turns them on in a release build.
 
 const NAME := "DW1Godot"
-const VERSION := "1.0.1"
+const VERSION := "1.1.0"
 
 ## Tests set this to 0 / 1 to force the tools off / on; -1 = decide from how the game was started.
 static var force := -1

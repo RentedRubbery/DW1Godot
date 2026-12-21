@@ -213,6 +213,18 @@ func _image_for(ih: int):
 				ent = {"image": im, "ani_x": orig["ani_x"], "ani_y": orig["ani_y"]}
 			_repaint_cache[key] = ent
 		return _repaint_cache[key]
+	if TinselFixes.on(TinselFixes.CUP_SEE_THROUGH) and TinselCupPatch.applies_to(rm, ih):
+		var ckey := -ih - 1 - 0x300000000
+		if not _repaint_cache.has(ckey):
+			var cb = _image_for_base(ih)
+			var cent = null
+			if cb != null:
+				var cim: Image = cb["image"].duplicate()
+				cim.convert(Image.FORMAT_RGBA8)
+				TinselCupPatch.paint(cim)
+				cent = {"image": cim, "ani_x": cb["ani_x"], "ani_y": cb["ani_y"]}
+			_repaint_cache[ckey] = cent
+		return _repaint_cache[ckey]
 	return _image_for_base(ih)
 
 var _repaint_cache := {}

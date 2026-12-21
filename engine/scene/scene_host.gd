@@ -70,6 +70,8 @@ var conv_active: bool = false
 ## remove "question" for everyone for good); ScummVM's permanent-icon list is the same idea (unverified).
 var conv_pos: int = 0 ## CONVERSATION's first argument: 0 default, 1 window at the bottom, 3 at the top (unverified placement)
 const WHISTLE := 322
+const WHISTLE_CLEARED := -322 ## a marker in ever_held (so it is saved): the Whistle has already cleared Rincewind's box once
+const WHISTLE_KEEPS := [241, 274, 284, 285] ## Handshake, Pickpocket, Pouch (and Pouch with Sand): never moved to the Luggage
 const CONV_GOODBYE := 331 ## the hand: "Useful for leaving a conversation." (text 3965)
 var conv_perm: Array = []
 const CONV_PERM_DEFAULT := [327, 330, 328, 329, 331] ## what DW.SCN registers, used if a loaded save has no list
@@ -202,11 +204,14 @@ func add_to_inventory(box: int, id: int) -> void:
 		inventory[b].erase(id)
 	if held_object == id:
 		held_object = -1
-	if box == 2 and id == WHISTLE and not _giving_all and TinselFixes.on(TinselFixes.WHISTLE_CLEARS_POUCH):
-		# S43 (sheet R92): the Whistle (322, INN) lands in Rincewind's own box; everything in it but the Impstamatic (247),
-		# Moustache (264) and Pouch (284) goes to the Luggage to make room
+	if box == 2 and id == WHISTLE and not _giving_all and TinselFixes.on(TinselFixes.WHISTLE_CLEARS_POUCH) \
+			and not ever_held.has(WHISTLE_CLEARED) and not ever_held.has(WHISTLE):
+		# S43 (sheet R92): the first time the Whistle (322, INN) lands in Rincewind's own box, everything in it goes to the Luggage
+		# to make room, except the Whistle itself, the Pouch (284, and 285 with sand) and the two "Use" items, Handshake (241) and
+		# Pickpocket (274), which never leave Rincewind. Only that first time: putting the Whistle back later moves nothing.
+		ever_held[WHISTLE_CLEARED] = true
 		for it in inventory[2].duplicate():
-			if it != 247 and it != 264 and it != 284 and it != id:
+			if not WHISTLE_KEEPS.has(it) and it != id:
 				inventory[2].erase(it)
 				if not inventory[1].has(it):
 					inventory[1].append(it)
@@ -657,6 +662,22 @@ func _walk(ctx: TinselVmContext, m: TinselMoverSystem.Mover, x: int, y: int, fil
 func call_library(ctx: TinselVmContext, index: int, args: PackedInt32Array) -> Result:
 	var lib_name := TinselDw1Library.name_of(index)
 	TinselAchievements.on_library(self, lib_name, args) # RecompLauncher achievements: reports a few moments, changes nothing
+	if lib_name == "PLAY" and not args.is_empty() and args[0] == LIVERY_SCRUB_FILM and info != null and info.name.to_upper() == "LIVERY.SCN" \
+			and TinselFixes.on(TinselFixes.SOAPY_BRUSH_SWAP):
+		# the last film of scrubbing the bumper bar: the soapy brush is used up and the plain one comes back
+		var was_held := held_object == SOAPY_BRUSH
+		var box := 2
+		for b in inventory:
+			if inventory[b].has(SOAPY_BRUSH):
+				box = b
+				inventory[b].erase(SOAPY_BRUSH)
+		if was_held:
+			held_object = -1
+		if not inventory[1].has(PLAIN_BRUSH) and not inventory[2].has(PLAIN_BRUSH):
+			add_to_inventory(box if box == 1 or box == 2 else 2, PLAIN_BRUSH)
+	if lib_name == "TALK" and args.has(RAMKIN_PATH_TEXT) and info != null and info.name.to_upper() == "RAMKIN.SCN" and TinselFixes.on(TinselFixes.RAMKIN_PATH_FLASH):
+		_flash_state = 1
+		_flash_seen_talk = false
 	match lib_name:
 		"DECLEAD":
 			# DECLEAD(id, 60 reel handles, text)
@@ -1629,6 +1650,48 @@ func _add_text(t: TinselTextItem) -> void:
 func _remove_text(t: TinselTextItem) -> void:
 	text_items.erase(t)
 
+const SOAPY_BRUSH := 205
+const PLAIN_BRUSH := 204
+const LIVERY_SCRUB_FILM := 0x1400C6A4 ## LIVERY: Rincewind scrubbing the bumper bar with the soapy brush
+const RAMKIN_PATH_TEXT := 2903 ## "come round the back"
+const RAMKIN_PATH_EXIT := 396 ## the Path exit (tag text 4988 at 392,123)
+const FLASH_HALF_TICKS := 12 ## half a second on, half a second off (24 ticks a second)
+const FLASH_COUNT := 4
+var _flash_state := 0 ## 0 none, 1 waiting for her line to finish, 2 flashing
+var _flash_seen_talk := false
+var _flash_t := 0
+var _flash_item: TinselTextItem
+
+## Lady Ramkin's pointer to the path: once her line has finished, the Path tag shows for half a second and goes for half a
+## second, four times.
+func _path_flash_tick() -> void:
+	if _flash_state == 0:
+		return
+	if _flash_state == 1:
+		if talk_depth > 0:
+			_flash_seen_talk = true
+		elif _flash_seen_talk:
+			_flash_state = 2
+			_flash_t = 0
+		return
+	var on := (_flash_t / FLASH_HALF_TICKS) % 2 == 0
+	if _flash_t >= FLASH_HALF_TICKS * 2 * FLASH_COUNT:
+		on = false
+		_flash_state = 0
+	if on and _flash_item == null:
+		for p in info.polygons:
+			if p.id == RAMKIN_PATH_EXIT and p.tag_text != 0:
+				var t := _make_text(strings.get_bytes(p.tag_text), font_for(tag_font_handle), TAG_COLOUR, p.tag_x, p.tag_y, "tag")
+				if t != null:
+					_keep_in_background(t)
+					_flash_item = t
+					text_items.append(t)
+				break
+	elif not on and _flash_item != null:
+		text_items.erase(_flash_item)
+		_flash_item = null
+	_flash_t += 1
+
 func _tick_text() -> void:
 	# a text whose process was killed must still give back what it took
 	for t in text_items.duplicate():
@@ -1637,10 +1700,11 @@ func _tick_text() -> void:
 			if t.cleanup.is_valid():
 				t.cleanup.call()
 	_update_tag_text()
+	_path_flash_tick()
 
 func _update_tag_text() -> void:
 	var want_key := ""
-	if tags_active and not printed_tag.is_empty():
+	if tags_active and not printed_tag.is_empty() and not top_window: # (no tag text over a TOPPLAY close-up, e.g. the book cover swap)
 		want_key = "%d/%d/%d/%d" % [printed_tag.get("poly", -1), printed_tag.get("text", 0), printed_tag.get("actor", -1), printed_tag.get("object", -1)]
 	if want_key == _tag_key:
 		return

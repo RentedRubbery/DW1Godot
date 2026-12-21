@@ -2,12 +2,12 @@
   "format": 1,
   "game": "dw1godot",
   "source": "events",
-  "versions": ">=1.0.1",
+  "versions": ">=1.1.0",
   "achievements": [
     {
       "id": 1,
       "title": "Which Way is Wednesday?",
-      "description": "Cause a rift in time.",
+      "description": "Cause a rift in time by stealing the Dragon book.",
       "points": 10,
       "event": "time_rift",
       "icon": "hourglass"
@@ -23,7 +23,7 @@
     {
       "id": 3,
       "title": "Forgetting Something?",
-      "description": "Climb up to the tower without the mirror in Rincewind's inventory.",
+      "description": "Climb all the way up to the tower without the mirror in Rincewind's inventory.",
       "points": 10,
       "type": "missable",
       "event": "tower_without_mirror",
@@ -32,7 +32,7 @@
     {
       "id": 4,
       "title": "Spicy Wings",
-      "description": "See the Swamp Dragon explode.",
+      "description": "See the Swamp Dragon in the dining room explode.",
       "points": 5,
       "event": "swamp_dragon_explodes",
       "icon": "flame"
@@ -48,7 +48,7 @@
     {
       "id": 6,
       "title": "One for the Road",
-      "description": "Take a gulp of Elderberry wine.",
+      "description": "Take a gulp of Elderberry wine, right from the spout.",
       "points": 5,
       "event": "wine_gulp",
       "icon": "gem"
@@ -72,7 +72,7 @@
     {
       "id": 9,
       "title": "Blah Blah Blah Spoons",
-      "description": "Learn the password for the hideout.",
+      "description": "Join the Elucidated Brethren of the Sword.",
       "points": 10,
       "event": "hideout_password",
       "icon": "key"
@@ -88,7 +88,7 @@
     {
       "id": 11,
       "title": "Sapient Impairedwood",
-      "description": "The Luggage has enjoyed a tipple.",
+      "description": "Left some wine in a thirsty Luggage.",
       "points": 5,
       "event": "luggage_wine",
       "icon": "gem"
@@ -104,7 +104,7 @@
     {
       "id": 13,
       "title": "Plot Modifiers and Moderators",
-      "description": "Talk to the Strange Man.",
+      "description": "Talk to the Strange Man in Act IV.",
       "points": 10,
       "type": "missable",
       "event": "strange_man",
@@ -113,7 +113,7 @@
     {
       "id": 14,
       "title": "#$%&*",
-      "description": "Rincewind was the first to say it.",
+      "description": "Help Rincewind be the first to say it.",
       "points": 10,
       "event": "swear_egg",
       "icon": "bomb"
@@ -132,6 +132,22 @@
       "description": "Collect all available stuffed toys from the toy store.",
       "points": 10,
       "event": "toys_collected",
+      "icon": "gift"
+    },
+    {
+      "id": 21,
+      "title": "Fried Green Tomatoes",
+      "description": "Hit the cook in the stocks with a tomato.",
+      "points": 5,
+      "event": "cook_tomato",
+      "icon": "target"
+    },
+    {
+      "id": 22,
+      "title": "5-a-Day",
+      "description": "Carry an egg, a tomato and a banana at the same time.",
+      "points": 5,
+      "event": "egg_tomato_banana",
       "icon": "gift"
     },
     {

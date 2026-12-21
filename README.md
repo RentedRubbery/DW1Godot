@@ -4,7 +4,7 @@
 
 A re-implementation of the first point-and-click adventure game, **Discworld (1995)**, in the Godot engine.
 
-Version 1.0.1, 20 December 2026.
+Version 1.1.0, 20 December 2026.
 
 Copyright (C) 2026 RentedRubbery. Licensed under GPL-3.0-or-later; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
@@ -77,8 +77,10 @@ This re-implementation contains various fixes to sprites, audio and speech files
 
 ### Fixes and additions
 
+- Added Recomp Achievements (1.1.0): when the game is started from RecompLauncher it reports 20 achievements to the launcher. Nothing changes when it is started any other way. The list is in `achievements/`.
+- Added a "Shape" option to the Display page (1.1.0): "4:3 (original)" stretches the picture the way the original looked on a 4:3 monitor.
+- Esc now skips the opening logos straight to the title (1.1.0).
 - Added support for RecompLauncher (1.0.1).
-- Recomp Achievements (work in progress): the game reports achievement events to RecompLauncher when started from it. Nothing changes otherwise. The list is in `achievements/`.
 - Fixed an issue where Rincewind would appear over sprites when using items.
 - Fixed an issue where the sprite for soap bubbles would incorrectly play in the corner of the screen when cleaning the bumper bar.
 - Fixed an issue where Rincewind would clear a cobweb from the Dark Woods after it was already cleared.
