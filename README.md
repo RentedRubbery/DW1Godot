@@ -23,9 +23,16 @@ Put your Discworld 1 files in `DW1Godot/data`. The game loads as soon as it can 
 ```
 data/
   DISCWLD/
+<<<<<<< HEAD
 	INDEX
 	RINCEROO.SCN
 	...
+=======
+    INDEX
+    ACT1.SCN
+    ACT2.SCN
+    ...
+>>>>>>> 12940fa82a4a83cc9cbdc2cda7bceadd5afa879f
 ```
 
 (Other files from the original disc, such as `DISC.EXE` or `DRIVERS`, are not needed.)
