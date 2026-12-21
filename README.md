@@ -1,6 +1,6 @@
 # DW1Godot
 
-A re-implementation of the first point-and-click adventure game, **Discworld (1995)**, in the Godot engine.
+A re-implementation of the first point-and-click adventure game, **Discworld (1995)**, in the Godot engine. Playable from start to finish.
 
 Version 1.1.5, December 2026.
 
