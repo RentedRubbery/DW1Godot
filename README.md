@@ -1,7 +1,5 @@
 # DW1Godot
 
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
-
 A re-implementation of the first point-and-click adventure game, **Discworld (1995)**, in the Godot engine.
 
 Version 1.1.5, December 2026.
@@ -23,16 +21,9 @@ Put your Discworld 1 files in `DW1Godot/data`. The game loads as soon as it can 
 ```
 data/
   DISCWLD/
-<<<<<<< HEAD
 	INDEX
-	RINCEROO.SCN
+	ACT1.SCN
 	...
-=======
-    INDEX
-    ACT1.SCN
-    ACT2.SCN
-    ...
->>>>>>> 12940fa82a4a83cc9cbdc2cda7bceadd5afa879f
 ```
 
 (Other files from the original disc, such as `DISC.EXE` or `DRIVERS`, are not needed.)
@@ -64,7 +55,6 @@ This re-implementation has an autosave feature, but saving manually is still rec
 
 - Saves are in `DW1Godot/data/save`.
 - Configuration files are in `DW1Godot/data/user`.
-- Started from RecompLauncher, both go in `recompdata/save` and `recompdata/user` inside the game's folder instead, and the log is `recompdata/logs/godot.log`. Saves from an earlier non-launcher install are not copied over; copy `data/save` across by hand if you want them.
 
 ## Music
 
@@ -84,10 +74,8 @@ This re-implementation contains various fixes to sprites, audio and speech files
 
 ### Fixes and additions
 
-- Added Recomp Achievements (1.1.0): when the game is started from RecompLauncher it reports 20 achievements to the launcher. Nothing changes when it is started any other way. The list is in `achievements/`.
-- Added a "Shape" option to the Display page (1.1.0): "4:3 (original)" stretches the picture the way the original looked on a 4:3 monitor.
-- Esc now skips the opening logos straight to the title (1.1.0).
-- Added support for RecompLauncher (1.0.1).
+PLEASE NOTE: These are bugs from the original game and may contain spoilers.
+
 - Fixed an issue where Rincewind would appear over sprites when using items.
 - Fixed an issue where the sprite for soap bubbles would incorrectly play in the corner of the screen when cleaning the bumper bar.
 - Fixed an issue where Rincewind would clear a cobweb from the Dark Woods after it was already cleared.
@@ -115,6 +103,19 @@ This re-implementation contains various fixes to sprites, audio and speech files
 - Improved the ending credits.
 - Made changes to some sequences to make them slightly shorter.
 
+## v1.1.5
+
+-RecompLauncher achievements wired and added.
+-Fixed the 'Strange Man' sprite when holding the note.
+-Added a chair to Arch Chancellor's office when he isn't there.
+-Removed the pause menu from the screensaver.
+-Fixed Windle Poon's staff sprite from disappearing.
+-Fixed an issue where the 3rd Old Timer's sprite would revert to it's Act I version when using the matches on them.
+-Fixed Rincewind's sprite during the jewellery box scene.
+-Fixed the wrong sound playing when pouring custard into the dunny.
+-Fixed the sound cutting off when picking up the sword in the dungeon.
+
+
 ## Controls
 
 The original game used F1 for its menu. This has been changed to **Escape**. You can now pause during cutscenes and dialogue, so you don't miss anything if you need to look away.
@@ -138,7 +139,7 @@ You only need this if you want to build DW1Godot yourself. Players can use the r
 
    Put the library in `addons/tinsel_mt32/bin/`. Without it the game still runs; only the MT-32 option is unavailable.
 3. Put your own game files in `data/` (see above), then open the project in Godot and press Play.
-4. To make a release package, install the Godot export templates and run, on Windows, `make_release.ps1 -Godot "path\to\Godot.exe"` (it writes `build\DW1Godot-v<version>-windows-x64.zip`), or, on Linux, `./make_release.sh /path/to/godot` (it writes `build/DW1Godot-v<version>-linux-x86_64.tar.gz`). Both refuse to finish if any game data ended up in the package. The "Build Linux release" workflow on GitHub (Actions tab, "Run workflow") makes the Linux package for you.
+4. To make a release package, install the Godot export templates and run, on Windows, `make_release.ps1 -Godot "path\to\Godot.exe"` (it writes `build\DW1Godot-v<version>-windows.zip`), or, on Linux, `./make_release.sh /path/to/godot` (it writes `build/DW1Godot-v<version>-linux-x86_64.tar.gz`). Both refuse to finish if any game data ended up in the package. The "Build Linux release" workflow on GitHub (Actions tab, "Run workflow") makes the Linux package for you.
 
 The `docs` folder holds notes on how the engine works, and `tests` holds the headless tests (`godot --headless --path . -s tests/<name>.gd`).
 

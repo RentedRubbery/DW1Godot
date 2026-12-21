@@ -37,5 +37,6 @@ func _initialize() -> void:
 				var gb: bool = g.a < 0.5 or (g.r < 0.01 and g.g < 0.01 and g.b < 0.01)
 				if wb != gb or (not wb and (absf(w.r - g.r) > 0.01 or absf(w.g - g.g) > 0.01 or absf(w.b - g.b) > 0.01)):
 					diff += 1
+					print("DIFF ", x, ",", y, " want ", w, " got ", g)
 	print("TEST S125 ", "OK" if ok1 and ok2 and diff == 0 else "FAIL", " act1=", a1.size(), " act2=", a2.size(), " opaque=", pix, " diff=", diff)
 	quit()
