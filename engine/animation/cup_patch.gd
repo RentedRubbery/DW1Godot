@@ -6,6 +6,7 @@ extends RefCounted
 ## picture); the rest of the picture is decoded from the player's own game files and nothing else is stored.
 
 const FILM := 0x1D010624
+const FILMS := [0x1D010624, 0x1880419C] ## the second is the same scene held in HIDEOUT (frames 10-23, same 47x77 picture)
 const FIRST_FRAME := 10
 const LAST_FRAME := 23
 const WIDTH := 47
@@ -68,8 +69,10 @@ static func applies_to(rm: TinselResourceManager, image_handle: int) -> bool:
 	if _loaded_for != rm:
 		_loaded_for = rm
 		_handles = {}
-		var film := TinselStructs.read_film(rm, FILM)
-		if film != null and not film.reels.is_empty():
+		for fh in FILMS:
+			var film := TinselStructs.read_film(rm, fh)
+			if film == null or film.reels.is_empty():
+				continue
 			var rd = rm.reader_at(film.reels[0].script_handle)
 			var idx := 0
 			for k in 40:

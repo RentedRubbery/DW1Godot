@@ -23,6 +23,14 @@ var esc_my: int = 0
 var screen_fixed: bool = false ## TOPPLAY: lives in the status playfield, which does not scroll
 var replaced: bool = false ## another reel took over this actor
 var serial: int = 0 ## insertion order, breaks Z/Y ties
+## PASTINNR 3582BC98 reel 0 (Rincewind reading the paper, then the safe opens): the reading picture (frame 75) is held, the
+## film's step count running on so the script still gets to its next line, until text 4908 starts.
+const SAFE_FILM := 0x3582BC98
+const SAFE_HOLD_STEP := 76 ## steps = frame index + 1
+var paper_held := false
+var _paper_steps := 0 ## the step count to carry on from when the hold is let go
+var _paper_done := false
+var linger := false ## frozen on its current picture until another film takes the actor over
 var _tick_in_frame: int = 0
 
 func top_y() -> int:
@@ -45,10 +53,19 @@ func lowest_initial() -> int:
 		return oy - 1
 	return low - 1
 
+## Let the reading picture go: the film carries on from frame 76 and its step count is put back in line with the picture.
+func release_paper() -> void:
+	if paper_held:
+		paper_held = false
+		_paper_done = true
+		steps = _paper_steps
+
 ## Advance one tick; returns true if the script finished this tick.
 func tick() -> bool:
 	if finished:
 		return true
+	if linger:
+		return false
 	if player.stepper.finished and _holds_at_end():
 		return false # the reel is over but its picture stays up until another film takes the actor over (or the scene ends)
 	# t1PlayReel: stepCount cycles 0..speed-1; frameCount++ when it wraps to 0
@@ -57,6 +74,12 @@ func tick() -> bool:
 	_tick_in_frame += 1
 	if _tick_in_frame == player.stepper.rate:
 		_tick_in_frame = 0
+	if film_handle == SAFE_FILM and column == 0 and not _paper_done and TinselFixes.on(TinselFixes.SAFE_PAPER_HOLD):
+		if paper_held:
+			return false # picture and tick count stand still apart from the steps below
+		if steps == SAFE_HOLD_STEP:
+			paper_held = true # this tick still shows frame 75; the ones after it do not move on
+			_paper_steps = steps
 	var hold := hold_range()
 	if not hold.is_empty():
 		if steps > hold["from"] and steps <= hold["to"]:
@@ -74,6 +97,8 @@ func tick() -> bool:
 const HOLD_AT_END := {0x31839894: true}
 
 func _holds_at_end() -> bool:
+	if film_handle == SAFE_FILM:
+		return TinselFixes.on(TinselFixes.SAFE_PAPER_HOLD) # its last picture stays until the hammer films replace it
 	return HOLD_AT_END.has(film_handle) and TinselFixes.on(TinselFixes.FOOL_HOLDS_AFTER_STRETCH)
 
 ## S55 (bug 5, X5): CUTPUB's troll (actor 310, reel 0 of film 3B80A5F8) is one 116-frame reel: a 12-frame cycle of faces repeats

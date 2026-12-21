@@ -168,6 +168,13 @@ func _initialize() -> void:
 	gl[339] = 120
 	s.tick(); a.update(s)
 	ck(a.fired.has("tax_collector_tomato2"), "115 -> 120 in Act I: the second tomato")
+	# the Matches on the old timers: 121 -> 140 the first time, then 425 -> 140
+	gl[137] = 121
+	s.tick(); a.update(s)
+	ck(not a.fired.has("old_timer_matched"), "137 = 121 alone is nothing")
+	gl[137] = 140
+	s.tick(); a.update(s)
+	ck(a.fired.has("old_timer_matched"), "137 121 -> 140: the old timer is on fire")
 	# hero calculator: only the six story picks make exactly 1000
 	for n in [86, 87, 88, 91, 92, 93]:
 		gl[n] = 1
@@ -209,6 +216,7 @@ func _initialize() -> void:
 		["TALK", [0, 3239], "PASTHIDE", "hideout_password"],
 		["TALK", [0, 3383], "STREET", "strange_man"],
 		["PLAY", [553685036, -1, -1, -1, 0, 0], "CELLAR", "wine_gulp"],
+		["PLAY", [0x2D01CA18, -1, -1, -1, 0, 0], "LWOOD", "pouch_well"],
 		["PLAY", [402969808, -1, -1, -1, 0, 0], "SQUARE3", "donkey_egg"],
 		["DELINV", [311], "MINE", "luggage_wine"],
 		["DELINV", [314], "SQUARE2", "cook_tomato"],

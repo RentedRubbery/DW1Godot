@@ -583,6 +583,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
+		if rt.host.scene_label.to_upper() == "CLOSEUP.SCN" and TinselFixes.on(TinselFixes.CLOSEUP_ESC):
+			get_viewport().set_input_as_handled() # the screensaver: Esc only wakes the game (counted as a key above), no pause menu
+			return
 		_open_menu()
 		get_viewport().set_input_as_handled()
 		return

@@ -26,6 +26,11 @@ var world: TinselPathWorld
 var movers: TinselMoverSystem
 var talking_actors: Dictionary = {} ## actor id -> true while a TALK film plays on it (its film is not its "latest PLAY")
 var _in_talk_play: bool = false ## a TALK film is being started: its reels are not anyone's "latest PLAY"
+const SAFE_LINE_UNSURE := 4910 ## PASTINNR: "Good! Good - I'm sure I'll figure out what this is for!" (film 3582C08C)
+const SAFE_BOX_EARLY_TICKS := 2 ## half a second
+const SAFE_LINE := 4908 ## PASTINNR: the line that lets go of the reading picture (film 3582BC98)
+const STRANGE_LAST_LINE := 3382 ## "...", the last line before the librarian hits the Strange Man
+const STRANGE_TALK_FILMS := {0x17052550: true, 0x178583B4: true, 0x180516B0: true, 0x01855534: true} ## his talking-with-the-note film in FINALE (the real one) and SQUARE, SQUARE2, SQUARE3
 var actor_last_film: Dictionary = {} ## non-moving actor id -> film of its latest PLAY (restored after it talks)
 var actor_displaced: Dictionary = {} ## actor id -> true once another film took its place (S34: SETACTOR then restarts its script)
 var actor_pos: Dictionary = {} ## id -> Vector2i, last PLAY position of a non-moving actor
@@ -309,6 +314,11 @@ func _assign_z(o: TinselFilmObject, first_col_z: int) -> int:
 ## from the mover's path or the actor's masking.
 func play_film(handle: int, x: int, y: int, sf: int = 0, splay: bool = false, top: bool = false) -> TinselFilmObject:
 	handle &= 0xFFFFFFFF # a handle with the top bit set (S60's) comes off the VM stack as a negative 32-bit number
+	if not _death_busy and info != null and info.name.to_upper() == "ALSHOP.SCN" and TinselFixes.on(TinselFixes.DEATH_KEEPS_BODY):
+		if (handle == DEATH_HEAD_TALK or handle == DEATH_HEAD_IDLE) and _death_body == null:
+			_spawn_death_body()
+		elif _death_body != null and (handle == DEATH_BODY_TALK or handle == DEATH_BODY_HOLD or handle == DEATH_FADE_OUT):
+			_drop_death_body()
 	# S60: once the bottle has been put back repainted, the actor's own script (re-run by SETACTOR) must not bring the worm back
 	if REPAINTED_FILMS.has(handle):
 		repaint_latched[handle] = true
@@ -787,6 +797,8 @@ func call_library(ctx: TinselVmContext, index: int, args: PackedInt32Array) -> R
 			return Result.new()
 		"PLAY":
 			# Tinsel 1: PLAY(film, x, y, ?, ?, compit): compit == 1 plays to completion
+			if _matches_ctx != null and ctx == _matches_ctx:
+				return Result.new() # the handler is being run empty: none of its films play
 			var res := Result.new()
 			var before := objects.duplicate()
 			var o := play_film(args[0], args[1], args[2])
@@ -913,6 +925,9 @@ func call_library(ctx: TinselVmContext, index: int, args: PackedInt32Array) -> R
 		"TALK":
 			return _talk(ctx, args[0], args[1])
 		"TALKAT", "TALKATS":
+			if args[3] == SAFE_LINE and TinselFixes.on(TinselFixes.SAFE_PAPER_HOLD):
+				for po in objects:
+					po.release_paper() # PASTINNR: the reading picture is let go as Rincewind starts the line about the safe
 			talk_colour = colour_of_actor(args[0])
 			return _print(ctx, args[1], args[2], args[3], 0, lib_name == "TALKATS" and args[4] == 2)
 		"PRINT":
@@ -923,6 +938,13 @@ func call_library(ctx: TinselVmContext, index: int, args: PackedInt32Array) -> R
 			log_line("%s EVENT() -> %d" % [ctx.name, res.value])
 			return res
 		"HELDOBJECT":
+			if held_object == MATCHES and ctx.poly == OLD_TIMERS_POLY and _old_timers_gone() and TinselFixes.on(TinselFixes.MATCHES_DEAD_OLD_TIMER):
+				# From Act II on the green old timer is dead (lying down, then a gravestone): the matches get a reply instead of bringing him back to life.
+				_matches_ctx = ctx
+				_matches_g137 = globals[137]
+				var talk := _talk(ctx, TinselMoverSystem.TF_NONE, MATCHES_DEAD_TEXT)
+				talk.value = held_object
+				return talk
 			var res := Result.new()
 			res.value = held_object
 			return res
@@ -1086,6 +1108,9 @@ func call_library(ctx: TinselVmContext, index: int, args: PackedInt32Array) -> R
 			# PLAYSAMPLE(sample, complete): not while a voice is speaking
 			if samples_locked:
 				return Result.new()
+			if args[0] == DOOR_SAMPLE and info != null and info.name.to_upper() == "TOILET.SCN" and TinselFixes.on(TinselFixes.CUSTARD_SLOP) and _film_running(CUSTARD_POUR_FILM):
+				args[0] = SLOP_SAMPLE # pouring the custard into the dunny can: a slop, not the door that the original's data plays
+				_custard_watch = true
 			samples_played.append(args[0])
 			if sound.speech_active():
 				return Result.new()
@@ -1095,6 +1120,8 @@ func call_library(ctx: TinselVmContext, index: int, args: PackedInt32Array) -> R
 				return res
 			if sound.sample_exists(args[0], false):
 				var v := sound.play(args[0], false, TinselAdditions.sample_skip_ticks(scene_label, args[0]))
+				if _custard_watch and args[0] == SLOP_SAMPLE:
+					_custard_voice = v
 				if args[1] != 0 and rain_end >= 0:
 					res.wait = func() -> bool:
 						if tick_now >= rain_end:
@@ -1650,6 +1677,109 @@ func _add_text(t: TinselTextItem) -> void:
 func _remove_text(t: TinselTextItem) -> void:
 	text_items.erase(t)
 
+## ALSHOP, Death's visit: his body fades in (0D047E5C), then the talking head films (0D048068, 0D047FC4) replace it, because they are
+## the same actor (58), and he is only a head until the body films come back. The body now stays under the head: a copy of his
+## hold film (0D047FF8, the last picture of the fade-in) is kept under another actor number until a body film takes over.
+const DEATH_HEAD_TALK := 0x0D048068
+const DEATH_HEAD_IDLE := 0x0D047FC4
+const DEATH_BODY_TALK := 0x0D0480C4
+const DEATH_BODY_HOLD := 0x0D047FF8
+const DEATH_FADE_OUT := 0x0D047F54
+const DEATH_BODY_ACTOR := 9058
+var _death_busy := false
+var _death_body: TinselFilmObject
+
+func _spawn_death_body() -> void:
+	var saved_last = actor_last_film.get(58, null)
+	var was_talking := talking_actors.has(58)
+	var was_in_talk := _in_talk_play
+	talking_actors.erase(58)
+	_in_talk_play = false
+	_death_busy = true
+	var o := play_film(DEATH_BODY_HOLD, -1, -1)
+	_death_busy = false
+	_in_talk_play = was_in_talk
+	if was_talking:
+		talking_actors[58] = true
+	if saved_last == null:
+		actor_last_film.erase(58)
+	else:
+		actor_last_film[58] = saved_last
+	if o != null:
+		o.actor_id = DEATH_BODY_ACTOR
+		_death_body = o
+
+func _drop_death_body() -> void:
+	if _death_body != null:
+		_death_body.finished = true
+		objects.erase(_death_body)
+	_death_body = null
+
+## ARCH: from Act II on the Chancellor is no longer in his chair (the scene simply does not play him), so the room had a gap there.
+## His redrawn, empty chair is put where he sat: his own idle film, cut down to its one seated picture, with him painted out.
+const CHAIR_ACTOR := 77
+var _chair_done := false
+
+func _chair_tick() -> void:
+	if _chair_done or info == null or info.name.to_upper() != "ARCH.SCN" or not TinselFixes.on(TinselFixes.ARCH_EMPTY_CHAIR):
+		return
+	if tick_now < 3 or globals[281] < 2:
+		return
+	_chair_done = true
+	for o in objects:
+		if o.actor_id == CHAIR_ACTOR and not o.finished:
+			return # he is there after all
+	var o := play_film(TinselChairPatch.SEATED_FILM, -1, -1)
+	if o == null:
+		return
+	o.player.chair_empty = true
+	o.player.stepper = TinselAnimStepper.new(TinselCredits.make_script(PackedInt64Array([TinselChairPatch.FRAME]), 1), o.player.stepper.rate)
+
+## SQUARE, SQUARE2, SQUARE3: the Matches on the Old Timers (tag 18). The handler has no check for the acts, so in Acts II-IV, with the green old
+## timer lying dead or only a gravestone, it still played his startled jump and set his state back to "alive". Now Rincewind says 3656 and
+## the handler stops before it changes anything.
+const MATCHES := 262
+const OLD_TIMERS_POLY := 18
+const MATCHES_DEAD_TEXT := 3656 ## "Try again later... or earlier!"
+const OLD_TIMER_STATE := 137
+var _matches_ctx: TinselVmContext
+var _matches_g137 := 0
+
+func _old_timers_gone() -> bool:
+	if info == null or not info.name.to_upper() in ["SQUARE.SCN", "SQUARE2.SCN", "SQUARE3.SCN"]:
+		return false
+	return globals[281] >= 2
+
+## The handler goes on running after the answer (its own jump, the 425 it stores, no films): when it is over the state is put back as it was.
+func _matches_tick() -> void:
+	if _matches_ctx == null:
+		return
+	if _matches_ctx.state == TinselVmContext.State.READY or _matches_ctx.state == TinselVmContext.State.SLEEPING:
+		if _matches_ctx.ip >= 0 and not _matches_ctx.killed:
+			# still running (the answer is on screen)
+			return
+	globals[OLD_TIMER_STATE] = _matches_g137
+	_matches_ctx = null
+
+const DOOR_SAMPLE := 6514
+const SLOP_SAMPLE := 6160
+const CUSTARD_POUR_FILM := 0x3680B608 ## TOILET: Rincewind pouring the custard pot into the dunny can
+var _custard_watch := false
+var _custard_voice: TinselSound.Voice
+
+func _film_running(film: int) -> bool:
+	for o in objects:
+		if o.film_handle == film and not o.finished:
+			return true
+	return false
+
+## The slop is cut when the pouring film is over.
+func _custard_tick() -> void:
+	if _custard_voice != null and not _film_running(CUSTARD_POUR_FILM):
+		sound.stop(_custard_voice)
+		_custard_voice = null
+		_custard_watch = false
+
 const SOAPY_BRUSH := 205
 const PLAIN_BRUSH := 204
 const LIVERY_SCRUB_FILM := 0x1400C6A4 ## LIVERY: Rincewind scrubbing the bumper bar with the soapy brush
@@ -1699,8 +1829,11 @@ func _tick_text() -> void:
 			text_items.erase(t)
 			if t.cleanup.is_valid():
 				t.cleanup.call()
+	_chair_tick()
+	_matches_tick()
 	_update_tag_text()
 	_path_flash_tick()
+	_custard_tick()
 
 func _update_tag_text() -> void:
 	var want_key := ""
@@ -1802,8 +1935,13 @@ func _print(ctx: TinselVmContext, x: int, y: int, text_id: int, time: int, susta
 	var ticks := [text_time(bytes) if time == 0 else time * TinselAnimStepper.ONE_SECOND]
 	var left0 := left_events
 	var cut_short := time == 0 and not sustain
+	var early := [text_id == SAFE_LINE_UNSURE and info != null and info.name.to_upper() == "PASTINNR.SCN" and TinselFixes.on(TinselFixes.SAFE_BOX_EARLY)]
 	res.wait = func() -> bool:
 		var over: bool = (not voice.active) if voice != null else ticks[0] <= 0
+		if early[0] and ((voice.ticks_left if voice != null else ticks[0]) <= SAFE_BOX_EARLY_TICKS):
+			early[0] = false # PASTINNR: the safe and the box come back half a second before Rincewind finishes the line
+			play_film(0x3582B4D4, 0, 0)
+			play_film(0x3582B46C, 0, 0)
 		if (cut_short and left_events != left0) or over or (ctx.escaped() and TinselFixes.on(TinselFixes.ESCAPE_SKIP)):
 			sound.stop(voice)
 			if t != null:
@@ -1884,7 +2022,15 @@ func _talk(ctx: TinselVmContext, hfilm: int, text_id: int) -> Result:
 		elif played_film != 0:
 			talking_actors.erase(speaker)
 			prev_film = int(actor_last_film.get(speaker, 0)) # a play during the line only updated this (not shown)
-			if prev_film != 0:
+			if prev_film != 0 and text_id == STRANGE_LAST_LINE and STRANGE_TALK_FILMS.has(played_film) and TinselFixes.on(TinselFixes.STRANGE_MAN_NOTE):
+				# SQUARE*: after "...", the Strange Man keeps the note in his hands (the talk film frozen on its first picture)
+				# until the film of the librarian hitting him starts, instead of flashing back to his note-less idle
+				for old in objects:
+					if old.actor_id == speaker and old.film_handle == played_film and not old.finished:
+						old.player.stepper = TinselAnimStepper.new(old.player.stepper.anim_script, old.player.stepper.rate)
+						old.player.stepper.advance_tick()
+						old.linger = true
+			elif prev_film != 0:
 				play_film(prev_film, -1, -1) # back to what the actor was doing before it spoke (or was told to meanwhile)
 			else:
 				# it had no film of its own: the talk film must not carry on (lips moving after the line)

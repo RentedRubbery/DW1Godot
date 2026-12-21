@@ -29,17 +29,23 @@ const E_STRANGE := "strange_man"
 const E_TOMATO := "tax_collector_tomato2"
 const E_COOK := "cook_tomato"
 const E_BASKET := "egg_tomato_banana"
+const E_MATCH_OLD := "old_timer_matched"
+const E_AMAZON := "amazon_custard"
+const E_WELL := "pouch_well"
 const E_FOOL := "fool_stretched"
 
 ## Globals of the game's scripts (checked against the p-code in the disassembly notes).
 const G_ACT := 281 ## 0 at the title, 1 from the start (DW.SCN), 2/3/4 at the act cards, 5 at SUNSET
 const G_DRAGON := 145 ## 0 -> 1 when the swamp dragon carcass explodes (DINING)
+const G_MATCH_OLD := 137 ## the old timers' state: SQUARE/SQUARE2/SQUARE3 set 140 the moment the Matches are used on them (121 or 425 before, 425 after)
 const G_TOMATO := 339 ## 0 -> 120 first tomato at the tax collector (SQUARE); 115 after the worm; 115 -> 120 the second throw
 const G_CALC_DONE := 96 ## the hero calculator: 1 while the guard reads the result
 const G_CALC_SUM := 94 ## the sum of the picks: 1000 = "a million to one" (only the six story picks make exactly that)
 const G_CALC_SIX := [86, 87, 88, 91, 92, 93] ## talisman, moustache, tattoo, spell, camouflage, sword
 const G_CALC_OTHERS := [89, 90] ## the mask and the posing pouch (not story picks)
 
+const TEXT_AMAZON := 5457 ## SQUARE: the Amazon Warrior's line after the custard tart ("He may beat me in combat anytime."): the achievement follows its end
+const FILM_WELL := 0x2D01CA18 ## LWOOD: the wish at the wishing well starts
 const TEXT_HERO_END := 5721 ## CITYGATE: the guard's "But then again it may just work!"
 const TEXT_DEATH_BUGGER := 3471 ## ENDGAME: Death's "oh, bugger" - the dragon is done for, the win
 const TEXT_ANNOYED := 3646 ## Rincewind takes the cursor away
@@ -62,6 +68,7 @@ static var device: Object = null ## the native TinselAchievementsDevice, when th
 var fired: Array = [] ## names sent this run, for the log and the tests
 var _sent := {} ## name -> true: each is sent once per run
 static var hero_line_called := false
+static var amazon_line_called := false
 static var _queue: Array = [] ## events raised from static code (scripts we invented); sent on the next update
 
 var _session_id := 0
@@ -69,6 +76,8 @@ var _scene := ""
 var _prev_scene := ""
 var _credits_seen := false
 var _ever_breath := false
+var _amz_state := 0 ## 0 = none, 1 = the Amazon's line has been called, 2 = it is on screen
+var _amz_wait := 0
 var _hero_armed := false ## the calculator has read out exactly the six story picks
 var _hero_state := 0 ## 0 = none, 1 = the guard's last line has been called, 2 = it is on screen
 var _hero_wait := 0
@@ -119,6 +128,8 @@ static func on_library(host: TinselSceneHost, lib_name: String, args: PackedInt3
 				hero_line_called = true
 			if args.has(TEXT_DEATH_BUGGER) and scene == "ENDGAME":
 				queue(E_GAME)
+			if args.has(TEXT_AMAZON) and scene.begins_with("SQUARE"):
+				amazon_line_called = true
 			if args.has(TEXT_ANNOYED):
 				queue(E_ANNOYED)
 			elif args.has(TEXT_SPOONS) and scene == "PASTHIDE":
@@ -126,7 +137,9 @@ static func on_library(host: TinselSceneHost, lib_name: String, args: PackedInt3
 			elif args.has(TEXT_STRANGE):
 				queue(E_STRANGE)
 		"PLAY":
-			if args[0] == FILM_BARREL_GULP and scene == "CELLAR":
+			if args[0] == FILM_WELL:
+				queue(E_WELL)
+			elif args[0] == FILM_BARREL_GULP and scene == "CELLAR":
 				queue(E_WINE)
 			elif args[0] == FILM_EGG_DONKEY and scene == "SQUARE3":
 				queue(E_EGG)
@@ -159,6 +172,8 @@ func update(session: TinselSession) -> void:
 	if sid != _session_id:
 		# A new run or a loaded game: nothing is handed out for what the save already has (it has to be earned in play); the launcher is told a save was loaded.
 		_session_id = sid
+		_amz_state = 0
+		amazon_line_called = false
 		_scene = scene
 		_prev_scene = ""
 		_credits_seen = session.credits != null
@@ -181,6 +196,7 @@ func update(session: TinselSession) -> void:
 	if not session.in_hopper():
 		_globals_changed(gl)
 		_hero_line(session)
+		_amazon_line(session)
 	_remember(gl)
 	_check_state(session, false)
 
@@ -205,11 +221,30 @@ func _hero_line(session: TinselSession) -> void:
 		_hero_armed = false
 		fire(E_HERO)
 
+## The Amazon Warrior's line is the end of the custard tart scene: the achievement comes once she has finished saying it.
+func _amazon_line(session: TinselSession) -> void:
+	if amazon_line_called:
+		amazon_line_called = false
+		_amz_state = 1
+		_amz_wait = 0
+	if _amz_state == 0:
+		return
+	_amz_wait += 1
+	var speaking := false
+	for t in session.runtime.host.text_items:
+		if t.kind == "talk":
+			speaking = true
+	if _amz_state == 1 and speaking:
+		_amz_state = 2
+	elif (_amz_state == 2 and not speaking) or _amz_wait > 900:
+		_amz_state = 0
+		fire(E_AMAZON)
+
 func _gv(n: int) -> int:
 	return int(_g.get(n, 0))
 
 func _remember(gl: PackedInt32Array) -> void:
-	for n in [G_ACT, G_DRAGON, G_TOMATO, G_CALC_DONE, G_CALC_SUM] + G_CALC_SIX + G_CALC_OTHERS:
+	for n in [G_ACT, G_DRAGON, G_MATCH_OLD, G_TOMATO, G_CALC_DONE, G_CALC_SUM] + G_CALC_SIX + G_CALC_OTHERS:
 		_g[n] = gl[n] if n < gl.size() else 0
 
 ## The act counter went from `from` to `to`: 2 = Act I done, 3 = Act II done, 4 = Act III done, 5 = the end.
@@ -228,6 +263,9 @@ func _globals_changed(gl: PackedInt32Array) -> void:
 		_acts(_gv(G_ACT), act, false)
 	if G_DRAGON < gl.size() and _gv(G_DRAGON) == 0 and gl[G_DRAGON] == 1:
 		fire(E_DRAGON)
+	# The Matches on the old timers: 140 is only ever stored by that handler (121 -> 140 the first time, 425 -> 140 after that).
+	if G_MATCH_OLD < gl.size() and _gv(G_MATCH_OLD) != 140 and gl[G_MATCH_OLD] == 140:
+		fire(E_MATCH_OLD)
 	# The second tomato at the tax collector: Act I; the worm resets the global to 115, and the next throw sets 120 again.
 	if G_TOMATO < gl.size() and _gv(G_TOMATO) == 115 and gl[G_TOMATO] == 120 and act == 1:
 		fire(E_TOMATO)

@@ -310,6 +310,7 @@ func _do_pending() -> void:
 	elif kind == "restore" and h.restore_requested:
 		_restore()
 
+
 func _new_scene(req: Dictionary) -> void:
 	var old := runtime
 	var h := old.host

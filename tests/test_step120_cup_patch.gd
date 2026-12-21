@@ -31,5 +31,26 @@ func _initialize() -> void:
 	var p = TinselCupPatch.PIXELS[0]
 	var c: int = p[2]
 	ck(im.get_pixel(p[0], p[1]).to_html(false) == Color8((c >> 16) & 255, (c >> 8) & 255, c & 255).to_html(false), "first patched pixel has the new colour")
+	# HIDEOUT's copy of the same moment (film 1880419C, frames 10-23)
+	var hf := TinselStructs.read_film(rm, 0x1880419C)
+	var h10 := _first_img(rm, hf, 10)
+	var h23 := _first_img(rm, hf, 23)
+	var h9 := _first_img(rm, hf, 9)
+	ck(TinselCupPatch.applies_to(rm, h10) and TinselCupPatch.applies_to(rm, h23), "HIDEOUT frames 10 and 23 are patched")
+	ck(not TinselCupPatch.applies_to(rm, h9), "HIDEOUT frame 9 is not")
+	var hh := TinselStructs.read_image(rm, h10)
+	var hd := TinselImageDecoder.decode(rm, hh, TinselStructs.read_palette(rm, hh.palette_handle))
+	var him: Image = hd.image.duplicate()
+	him.convert(Image.FORMAT_RGBA8)
+	print("HIDEOUT size ", him.get_width(), "x", him.get_height())
+	ck(him.get_width() == TinselCupPatch.WIDTH and him.get_height() == TinselCupPatch.HEIGHT, "HIDEOUT cup picture is 47x77")
+	var changed := 0
+	var ref: Image = dec.image.duplicate()
+	ref.convert(Image.FORMAT_RGBA8)
+	for q in TinselCupPatch.PIXELS:
+		if him.get_pixel(q[0], q[1]) != ref.get_pixel(q[0], q[1]):
+			changed += 1
+	print("HIDEOUT pixels differing from the RINCEWIND cup picture: ", changed)
+	ck(changed == 0, "HIDEOUT picture is identical to the first cup's at the patched pixels")
 	print("TEST S120 ", "OK" if fails == 0 else "FAIL")
 	quit()

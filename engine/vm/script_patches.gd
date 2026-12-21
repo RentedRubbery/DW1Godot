@@ -92,6 +92,23 @@ static func table() -> Array:
 		{"handle": 0xE8068DE, "fix": TinselFixes.LADDER_JINGLE, "edits": [
 			{"k": "operand", "ip": 82, "old": 6, "new": 58},
 		]},
+		# DUNGEON poly 12 (the sword): the pickup fanfare (sample 6445, 2.29 s) is cut off when Rincewind starts "Ah - a sword that
+		# goes 'ploink'!" 10 ticks (0.42 s) after it began. He waits for the whole fanfare (55 ticks) first.
+		{"handle": 0x31839BBE, "fix": TinselFixes.SWORD_JINGLE, "edits": [
+			{"k": "operand", "ip": 105, "old": 10, "new": 55},
+		]},
+		# DINING poly 11 (Windle's staff): after the staff is swapped for the broom handle (item 200) or the broom handle for the snake
+		# (item 296) the script sets the global that says which staff he holds (g369: 547 broom handle, 548 snake) only AFTER
+		# SETACTOR 162, which re-runs his actor script and picks the idle film from that global. So the old staff's idle film
+		# came back (the snake turned up as the broom handle). SETACTOR now runs after the global is set.
+		{"handle": 0x2C871B87, "fix": TinselFixes.WINDLE_STAFF_IDLE, "edits": [
+			{"k": "operand", "ip": 252, "old": 162, "new": 162},
+			{"k": "delete", "ip": 252, "count": 2},
+			{"k": "insert", "ip": 283, "asm": ["IMM", 162, "LIBCALL", LIB_SETACTOR]},
+			{"k": "operand", "ip": 348, "old": 162, "new": 162},
+			{"k": "delete", "ip": 348, "count": 2},
+			{"k": "insert", "ip": 375, "asm": ["IMM", 162, "LIBCALL", LIB_SETACTOR]},
+		]},
 		# S59 (bug 9): BAR poly 27, a second photo while one is up: Rincewind's film (20838744) ends with the photo held up to the
 		# pillar (actor 82's reel, the same 19x19 picture as film 208376A8) and then the reel is gone, so the photo vanishes while
 		# the barman shouts 662 and 5414. 208376A8 is played for actor 82 over the talk, and the actor is reset afterwards (its
