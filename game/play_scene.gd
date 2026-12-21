@@ -242,6 +242,8 @@ func _boot_game() -> void:
 
 var dos_save_path := ""
 var _save_note := ""
+var _toast_tex: ImageTexture ## "Save Successful" in the game's own font, top left, for a couple of seconds (manual saves only)
+var _toast_left := 0.0
 var _save_note_left := 0.0
 
 func _quick_load(slot: Variant) -> void:
@@ -264,6 +266,7 @@ func _quick_load(slot: Variant) -> void:
 	session = fresh
 	_save_note = "loaded \"%s\" (%s)" % [d.get("desc", "") if d.get("desc", "") != "" else "Quick save", d.get("saved_at", "")]
 	_save_note_left = 3.0
+	_toast("Game Loaded")
 
 func _load_dos_save(path: String) -> void:
 	var fresh := TinselSession.new()
@@ -417,7 +420,19 @@ func _update_backdrop() -> void:
 	else:
 		backdrop.tex.update(t)
 
+## A short message in the game's own (tag) font in the picture's top-left corner.
+func _toast(text: String) -> void:
+	if rt == null:
+		return
+	var tt := rt.host._make_text(text.to_ascii_buffer(), rt.host.font_for(rt.host.tag_font_handle), Color.WHITE, 0, 0, "tag")
+	if tt == null or tt.image == null:
+		return
+	_toast_tex = ImageTexture.create_from_image(tt.image)
+	_toast_left = 2.5
+	_save_note_left = 0.0 # the plain bar is for problems only
+
 func _process(delta: float) -> void:
+	_toast_left = maxf(0.0, _toast_left - delta)
 	_save_note_left = maxf(0.0, _save_note_left - delta)
 	if _boot != Boot.DONE:
 		if _boot == Boot.SPLASH:
@@ -568,6 +583,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
+		if rt.host.scene_label.to_upper() == "CLOSEUP.SCN" and TinselFixes.on(TinselFixes.CLOSEUP_ESC):
+			get_viewport().set_input_as_handled() # the screensaver: Esc only wakes the game (counted as a key above), no pause menu
+			return
 		_open_menu()
 		get_viewport().set_input_as_handled()
 		return
@@ -592,6 +610,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_save_note_left = 4.0
 			if _save_note.begins_with("saved"):
 				icon.show()
+				_toast("Save Successful")
 		elif e.keycode == KEY_L:
 			_quick_load(TinselQuickSave.QUICK)
 		get_viewport().set_input_as_handled()
@@ -831,6 +850,7 @@ func _menu_input(e: InputEvent) -> void:
 			_save_note_left = 4.0
 			if _save_note.begins_with("saved"):
 				icon.show()
+				_toast("Save Successful")
 		"load":
 			_quick_load(menu.action_id)
 	get_viewport().set_input_as_handled()
@@ -971,6 +991,8 @@ func _draw() -> void:
 		var gf := ThemeDB.fallback_font
 		draw_rect(Rect2(0, 0, 640, 18), Color(0, 0, 0, 0.8))
 		draw_string(gf, Vector2(6, 13), "Item id for the Luggage: %s_   (Enter = give, Esc = cancel)" % give_text, HORIZONTAL_ALIGNMENT_LEFT, 628, 12, Color.YELLOW)
+	elif _toast_left > 0.0 and _toast_tex != null:
+		draw_texture(_toast_tex, Vector2(8, 6), Color(1, 1, 1, minf(1.0, _toast_left * 2.0)))
 	elif _save_note_left > 0.0:
 		var nf := ThemeDB.fallback_font
 		draw_rect(Rect2(0, 0, 640, 18), Color(0, 0, 0, 0.7))

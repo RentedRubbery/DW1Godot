@@ -2,7 +2,7 @@
   "format": 1,
   "game": "dw1godot",
   "source": "events",
-  "versions": ">=1.0.1",
+  "versions": ">=1.1.0",
   "achievements": [
     {
       "id": 1,
@@ -133,6 +133,30 @@
       "points": 10,
       "event": "toys_collected",
       "icon": "gift"
+    },
+    {
+      "id": 21,
+      "title": "Ketchup Time",
+      "description": "Hit the cook in the stocks with a tomato.",
+      "points": 5,
+      "event": "cook_tomato",
+      "icon": "target"
+    },
+    {
+      "id": 22,
+      "title": "The Makings of a Riot",
+      "description": "Carry an egg, a tomato and a banana at the same time.",
+      "points": 5,
+      "event": "egg_tomato_banana",
+      "icon": "gift"
+    },
+    {
+      "id": 23,
+      "title": "Old Timer, On Fire",
+      "description": "Wake up the Old Timer with some heat.",
+      "points": 5,
+      "event": "old_timer_matched",
+      "icon": "flame"
     },
     {
       "id": 17,

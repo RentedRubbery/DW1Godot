@@ -213,8 +213,33 @@ func _image_for(ih: int):
 				ent = {"image": im, "ani_x": orig["ani_x"], "ani_y": orig["ani_y"]}
 			_repaint_cache[key] = ent
 		return _repaint_cache[key]
+	if chair_empty and ih == TinselChairPatch.IMAGE:
+		var hkey := -ih - 1 - 0x400000000
+		if not _repaint_cache.has(hkey):
+			var hb = _image_for_base(ih)
+			var hent = null
+			if hb != null:
+				var him: Image = hb["image"].duplicate()
+				him.convert(Image.FORMAT_RGBA8)
+				TinselChairPatch.paint(him)
+				hent = {"image": him, "ani_x": hb["ani_x"], "ani_y": hb["ani_y"]}
+			_repaint_cache[hkey] = hent
+		return _repaint_cache[hkey]
+	if TinselFixes.on(TinselFixes.CUP_SEE_THROUGH) and TinselCupPatch.applies_to(rm, ih):
+		var ckey := -ih - 1 - 0x300000000
+		if not _repaint_cache.has(ckey):
+			var cb = _image_for_base(ih)
+			var cent = null
+			if cb != null:
+				var cim: Image = cb["image"].duplicate()
+				cim.convert(Image.FORMAT_RGBA8)
+				TinselCupPatch.paint(cim)
+				cent = {"image": cim, "ani_x": cb["ani_x"], "ani_y": cb["ani_y"]}
+			_repaint_cache[ckey] = cent
+		return _repaint_cache[ckey]
 	return _image_for_base(ih)
 
+var chair_empty := false ## ARCH: the Chancellor taken out of his seated picture (TinselChairPatch)
 var _repaint_cache := {}
 
 ## Rincewind's money pouch: the picture of inventory object 284's icon film, decoded here from the game's own data (nothing is stored).

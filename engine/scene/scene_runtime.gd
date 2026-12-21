@@ -47,6 +47,13 @@ func start(p_rm: TinselResourceManager, file_index: int, entrance: int, globals:
 	if carry != null:
 		host.carry_from(carry)
 
+	# The Act IV card: the story items of the earlier acts are taken out of every inventory (and the hand).
+	if TinselFixes.on(TinselFixes.ACT4_CLEARS_ITEMS) and info.name.to_upper() == "ACT4.SCN":
+		for it in TinselFixes.ACT4_ITEMS:
+			for b in host.inventory:
+				host.inventory[b].erase(it)
+			if host.held_object == it:
+				host.held_object = -1
 	# R35: the net hangs on RECEPTIO's wall whenever global 56 is 457, which is set once at the start and never cleared, so it came
 	# back on every visit after the player had taken it. Fix NET_RESPAWN: once the net (208, or its broom-handle version 209) has
 	# been picked up, the scene is built as if the flag were clear.
