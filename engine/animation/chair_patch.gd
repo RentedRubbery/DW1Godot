@@ -1088,6 +1088,9 @@ const PIXELS := [
 	[60, 64, -1],
 ]
 
+const TRIANGLE_X := 55 ## the black pixels at or right of this column below TRIANGLE_Y are a stray triangle edge, not the chair
+const TRIANGLE_Y := 57
+
 static func paint(im: Image) -> void:
 	if im.get_width() != WIDTH or im.get_height() != HEIGHT:
 		return
@@ -1097,3 +1100,34 @@ static func paint(im: Image) -> void:
 			im.set_pixel(p[0], p[1], Color(0, 0, 0, 0))
 		else:
 			im.set_pixel(p[0], p[1], Color8((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF, 255))
+	im.set_pixel(54, 51, Color(0, 0, 0, 0)) # a lone black dot just outside the frame
+	for y in range(TRIANGLE_Y, HEIGHT):
+		for x in range(TRIANGLE_X, WIDTH):
+			var c := im.get_pixel(x, y)
+			if c.r + c.g + c.b < 0.1:
+				im.set_pixel(x, y, Color(0, 0, 0, 0)) # the black edge only; the brown foot of the frame is the chair's
+	# The gaps between the slats of the back are black, not see-through: every see-through pixel that cannot be reached
+	# from the picture's edge (4-way, over see-through pixels only) is inside the chair, so it is painted black.
+	var outside := {}
+	var stack: Array[Vector2i] = []
+	for x in WIDTH:
+		stack.append(Vector2i(x, 0))
+		stack.append(Vector2i(x, HEIGHT - 1))
+	for y in HEIGHT:
+		stack.append(Vector2i(0, y))
+		stack.append(Vector2i(WIDTH - 1, y))
+	while not stack.is_empty():
+		var q: Vector2i = stack.pop_back()
+		if q.x < 0 or q.y < 0 or q.x >= WIDTH or q.y >= HEIGHT or outside.has(q):
+			continue
+		if im.get_pixel(q.x, q.y).a > 0.5:
+			continue
+		outside[q] = true
+		stack.append(Vector2i(q.x + 1, q.y))
+		stack.append(Vector2i(q.x - 1, q.y))
+		stack.append(Vector2i(q.x, q.y + 1))
+		stack.append(Vector2i(q.x, q.y - 1))
+	for y in HEIGHT:
+		for x in WIDTH:
+			if im.get_pixel(x, y).a <= 0.5 and not outside.has(Vector2i(x, y)):
+				im.set_pixel(x, y, Color(0, 0, 0, 1))
